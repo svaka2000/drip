@@ -6,6 +6,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
+    "test:py": ".venv/bin/python -m unittest discover -s tests -p 'test_*.py'",
+    "setup:py": "uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt",
+    "train": ".venv/bin/python train/train.py data/*.csv",
+    "fixture": ".venv/bin/python train/make_fixture.py",
     "dev": "python3 -m http.server 4310 --directory web"
   },
   "license": "MIT"

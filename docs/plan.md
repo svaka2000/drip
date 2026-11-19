@@ -68,7 +68,9 @@ Use only these APIs. Don't make up methods that "should" exist.
 
 **Done when:** the CSV has 40+ rows per class from at least **2 different rooms.**
 
-## Phase 2: Train the model (Week 2, Thanksgiving week, about 3 hours)
+## Phase 2: Train the model (Week 2, Thanksgiving week, about 3 hours) — BUILT Nov 18
+
+**Built Nov 18:** `npm run train` does all of this. It tests leave-one-room-out on every room (not just one), writes `train/out/report.md`, and writes `web/model.json` with a built-in self-check. Tested on fake data only. What's left: run it on your real CSVs.
 
 **Build:** `train/train.py`. It reads the CSV, scales the features with StandardScaler, and trains an MLPClassifier with one small hidden layer (for example, 32 neurons). Then it writes `web/model.json` with the scaler values, weights, biases and class names.
 - **Test fairly.** Hold out one whole room as the test set. Never test on clips from the room you trained on. Print a confusion matrix (a table of which classes it mixes up) and the score for each class.

@@ -7,7 +7,7 @@ Built for [GenHacks](https://genhacks-open.devpost.com/) (Healthcare & Environme
 ## Status
 
 - **Phase 1 (done): recorder.** You label sounds in your home (`drip`, `running`, `flush`, `quiet`) and it saves 38 numbers per 2-second clip, then exports them as a CSV.
-- Phase 2: train the model.
+- **Phase 2 (built, waiting on real recordings): training.** Trains the model, tests it on rooms it never heard, and exports it for the phone.
 - Phase 3: live detection, drip counting, gallons per year.
 - Phase 4: phone app and night mode.
 
@@ -28,6 +28,24 @@ The microphone only works on `https://` pages or `localhost`. Add `?source=test`
 4. Each 2-second clip becomes one row: the mean and standard deviation of those 18 values, plus the loudest `rms` and `flux`. That's 38 numbers.
 
 The live detector will use the same code (`web/js/features.js`), so the numbers it sees match the numbers the model trained on.
+
+## Training the model (Phase 2)
+
+```bash
+npm run setup:py   # once: Python 3.12 + scikit-learn in .venv (needs uv)
+npm run train      # trains on data/*.csv
+npm run test:py    # tests for the training code
+```
+
+`npm run train` does three things:
+
+1. **Tests on rooms it never heard.** For each room, it trains on every *other* room and labels this one. This "leave one room out" score is the honest number, because a real home is a room the model has never heard. It's saved to `train/out/report.md`, with precision, recall, F1 and a confusion matrix.
+2. **Checks the gate.** `drip` and `running` must each reach an F1 of 0.85 on unheard rooms. If they don't, record more clips and train again.
+3. **Writes `web/model.json`.** The final model learns from every room. The file includes a few test inputs with scikit-learn's answers, so the phone recomputes them and refuses to load the model if its math doesn't match.
+
+The model is a scaler plus a small neural network (one hidden layer of 32 neurons, relu, scikit-learn's `MLPClassifier`). `web/js/model.js` runs the same math in the browser, and `tests/model.test.js` checks that it matches scikit-learn to within 1e-9.
+
+`train/fake_data.py` makes **fake** clips for testing the pipeline. Never report numbers from fake data.
 
 ## Built with
 
