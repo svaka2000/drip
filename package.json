@@ -1,0 +1,12 @@
+{
+  "name": "drip",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Drip listens for household water leaks on your phone. No audio leaves the device.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "dev": "python3 -m http.server 4310 --directory web"
+  },
+  "license": "MIT"
+}
