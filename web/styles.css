@@ -371,6 +371,14 @@ td.ok {
   margin: 0;
 }
 
+.footer p + p {
+  margin-top: 8px;
+}
+
+.footer a {
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .label-button,
   .chips button,

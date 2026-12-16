@@ -11,8 +11,11 @@ export class MicError extends Error {
 }
 
 export class Recorder {
-  constructor({ onLevel } = {}) {
+  // onFrame(values) gets every frame's feature values (see features.js
+  // BASE_NAMES). The live listener uses it; the recorder page doesn't.
+  constructor({ onLevel, onFrame } = {}) {
     this.onLevel = onLevel;
+    this.onFrameValues = onFrame;
     this.capture = null;
     this.prevAmp = null;
   }
@@ -73,6 +76,7 @@ export class Recorder {
     const values = frameValues(f, this.prevAmp);
     this.prevAmp = f.amplitudeSpectrum ? Float32Array.from(f.amplitudeSpectrum) : null;
     this.onLevel?.(f.rms);
+    this.onFrameValues?.(values);
 
     const c = this.capture;
     if (!c) return;

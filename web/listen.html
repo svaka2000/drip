@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Drip Listener</title>
+    <meta name="description" content="Drip listens for leaks, counts drips and estimates gallons a year. Audio never leaves your phone." />
+    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1c19" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="listen.css" />
+    <script defer src="vendor/meyda-5.6.3.min.js"></script>
+    <script type="module" src="js/listen.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="masthead">
+        <h1 class="wordmark">Drip</h1>
+        <p class="lede">Set the phone near the faucet or toilet. It listens, counts drips, and estimates the water wasted.</p>
+      </header>
+
+      <section class="mic" aria-labelledby="mic-heading">
+        <h2 id="mic-heading" class="visually-hidden">Microphone</h2>
+        <button id="mic-start" class="primary" type="button">Start listening</button>
+        <p id="model-note" class="note"></p>
+      </section>
+
+      <section class="live" aria-live="polite" aria-labelledby="hearing-heading">
+        <h2 id="hearing-heading" class="label-heading">Hearing</h2>
+        <p id="label" class="big-label">-</p>
+        <p id="confidence" class="note mono"></p>
+      </section>
+
+      <section aria-labelledby="count-heading">
+        <h2 id="count-heading" class="label-heading">Drips</h2>
+        <div class="stats">
+          <div><span id="count" class="stat mono">0</span><span class="stat-name">drips counted</span></div>
+          <div><span id="rate" class="stat mono">0</span><span class="stat-name">per minute</span></div>
+          <div><span id="gallons" class="stat mono">0</span><span class="stat-name">gallons a year</span></div>
+        </div>
+        <div class="actions">
+          <button id="reset" class="secondary" type="button">Reset count</button>
+          <button id="trial" class="secondary" type="button">60-second test</button>
+        </div>
+        <p id="trial-status" class="note"></p>
+        <div id="trial-entry" class="trial-entry" hidden>
+          <label for="hand-count">Your count by hand</label>
+          <input id="hand-count" type="number" inputmode="numeric" min="0" />
+          <button id="trial-save" class="secondary" type="button">Save</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="trials-heading">
+        <h2 id="trials-heading" class="label-heading">Test results (for the video)</h2>
+        <div class="table-wrap">
+          <table id="trials">
+            <thead>
+              <tr><th scope="col">When</th><th scope="col">App</th><th scope="col">Hand</th><th scope="col">Off by</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note">Goal: within 10% at 3 different drip speeds.</p>
+      </section>
+
+      <section aria-labelledby="settings-heading">
+        <h2 id="settings-heading" class="label-heading">Settings</h2>
+        <label class="field" for="ml">Drip size (mL)
+          <input id="ml" type="number" inputmode="decimal" step="0.01" min="0.01" />
+        </label>
+        <p class="note">0.25 mL is the USGS default. To measure yours, catch 100 drips in a measuring cup:</p>
+        <div class="cup">
+          <label for="cup-ml">mL in the cup</label>
+          <input id="cup-ml" type="number" inputmode="decimal" min="0" />
+          <label for="cup-drips">drips</label>
+          <input id="cup-drips" type="number" inputmode="numeric" min="1" value="100" />
+          <button id="cup-apply" class="secondary" type="button">Use it</button>
+        </div>
+        <label class="field" for="sensitivity">Sensitivity
+          <input id="sensitivity" type="range" min="2" max="10" step="0.5" />
+          <span id="sensitivity-value" class="mono muted"></span>
+        </label>
+        <p class="note">Lower numbers count quieter drips but may count other taps and clicks.</p>
+      </section>
+
+      <footer class="footer">
+        <p>Audio never leaves this phone. It is turned into numbers in memory and thrown away.</p>
+        <p><a href="./">Record training clips</a></p>
+      </footer>
+    </main>
+  </body>
+</html>
