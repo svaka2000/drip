@@ -8,7 +8,7 @@ Built for [GenHacks](https://genhacks-open.devpost.com/) (Healthcare & Environme
 
 - **Phase 1 (done): recorder.** You label sounds in your home (`drip`, `running`, `flush`, `quiet`) and it saves 38 numbers per 2-second clip, then exports them as a CSV.
 - **Phase 2 (built, waiting on real recordings): training.** Trains the model, tests it on rooms it never heard, and exports it for the phone.
-- Phase 3: live detection, drip counting, gallons per year.
+- **Phase 3 (built, waiting on a real test): live listener.** `listen.html` labels the last 2 seconds once a second, counts drips, and estimates gallons per year. Without a trained model it runs in count-only mode.
 - Phase 4: phone app and night mode.
 
 ## Run it
@@ -46,6 +46,20 @@ npm run test:py    # tests for the training code
 The model is a scaler plus a small neural network (one hidden layer of 32 neurons, relu, scikit-learn's `MLPClassifier`). `web/js/model.js` runs the same math in the browser, and `tests/model.test.js` checks that it matches scikit-learn to within 1e-9.
 
 `train/fake_data.py` makes **fake** clips for testing the pipeline. Never report numbers from fake data.
+
+## The live listener (Phase 3)
+
+Open `listen.html` (linked from the recorder page) and tap **Start listening**.
+
+1. **Live label.** Once a second, it turns the last 2 seconds into the same 38 numbers the recorder saves and runs `web/model.json`. Below 60% confidence it shows "not sure".
+2. **Drip counter** (`web/js/counter.js`). Every frame (about 21 ms) has a spectral flux value. The counter keeps the last 1.5 seconds, takes the median as the room's baseline, and counts a drip when flux jumps well above it. A jump within 150 ms of the last drip is ignored, so a drip and its splash count once. The **Sensitivity** slider sets how far above the baseline a drip has to be.
+3. **Only drips in drip seconds.** Spikes are held for a second and kept only if the model called that second `drip`. Talking and dishes don't count.
+4. **Gallons per year** = drips per minute x 525,600 x mL per drip / 3,785.41. The default drip is 0.25 mL (USGS). "Measure my drip" sets your own size from 100 drips in a measuring cup.
+5. **60-second test.** Counts for one minute while you count by hand, then saves both numbers on the phone. The plan's goal is within 10% at 3 drip speeds.
+
+With no `model.json` yet, it runs in **count-only mode**: every sharp sound counts. That's fine for testing the counter at the faucet, but don't film it as the finished app.
+
+`tests/counter.test.js` runs synthetic drips through the real Meyda code. At 0.5 to 4 drips a second in a quiet room, the count is within 10%. Two limits it shows: above about 6 drips a second, the 150 ms rule merges drips, and drips under loud running water are undercounted.
 
 ## Built with
 

@@ -1,0 +1,72 @@
+/* Live listener page. Shares tokens and base styles with styles.css. */
+
+.big-label {
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 56px;
+  line-height: 1;
+  margin: 0;
+}
+
+.big-label[data-label='drip'],
+.big-label[data-label='running'] {
+  color: var(--accent);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stat {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.stat-name {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input[type='number'] {
+  font: inherit;
+  color: inherit;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 44px;
+  padding: 0 10px;
+  width: 7em;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.field input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.cup,
+.trial-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+}
