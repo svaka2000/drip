@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EventLog, parseSession, summarize, headline, formatDuration } from '../web/js/events.js';
+import { EventLog, parseSession, parseNights, saveNight, summarize, headline, formatDuration } from '../web/js/events.js';
 
 const T0 = Date.UTC(2026, 11, 22, 7, 0, 0);
 const S = 1000;
@@ -108,6 +108,12 @@ test('a flush just before night mode started still counts', () => {
   assert.equal(play(log, [['running', 30]]).alerts.length, 0);
 });
 
+test('drips counted before the log began are not added to it', () => {
+  const log = new EventLog({ startedAt: T0, dripsSoFar: 42 });
+  for (let i = 1; i <= 10; i++) log.step({ now: T0 + i * S, label: 'drip', drips: 42 + i, perMinute: 60 });
+  assert.equal(log.events[0].drips, 10);
+});
+
 // ---------- time not listening ----------
 
 test('if the phone slept, the gap is recorded and not counted as listening', () => {
@@ -149,6 +155,21 @@ test('missing or broken saved data is ignored', () => {
   const odd = parseSession(JSON.stringify({ version: 1, startedAt: 1, lastSeen: 5, listenedMs: 4, gaps: null, events: [null, { type: 'ghost' }, { type: 'flush', start: 2, end: 3 }] }));
   assert.equal(odd.events.length, 1);
   assert.deepEqual(odd.gaps, []);
+});
+
+test('starting a new night keeps the earlier ones, up to seven', () => {
+  let saved = null;
+  for (let day = 0; day < 9; day++) {
+    const log = new EventLog({ startedAt: T0 + day * 86400 * S });
+    log.step({ now: log.startedAt + S, label: 'quiet' });
+    saved = saveNight(saved, log);
+    saved = saveNight(saved, log); // saving the same night again updates it
+  }
+  const nights = parseNights(saved);
+  assert.equal(nights.length, 7);
+  assert.equal(nights.at(-1).startedAt, T0 + 8 * 86400 * S);
+  assert.deepEqual(parseNights('not json'), []);
+  assert.deepEqual(parseNights('[null, 3]'), []);
 });
 
 // ---------- morning summary ----------

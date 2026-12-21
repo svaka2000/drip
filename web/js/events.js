@@ -18,8 +18,8 @@ const isBlip = (e) =>
   (e.type === 'running' && e.end - e.start < MIN_RUNNING_MS) || (e.type === 'drip' && e.drips < MIN_DRIPS);
 
 export class EventLog {
-  // lastFlush and heardSince carry over what was heard before this log began.
-  constructor({ startedAt, phantomAlert = true, lastFlush = -Infinity, heardSince = startedAt }) {
+  // lastFlush, heardSince and dripsSoFar carry over what was heard before this log began.
+  constructor({ startedAt, phantomAlert = true, lastFlush = -Infinity, heardSince = startedAt, dripsSoFar = 0 }) {
     this.startedAt = startedAt;
     this.phantomAlert = phantomAlert;
     this.lastFlush = lastFlush;
@@ -30,7 +30,7 @@ export class EventLog {
     this.gaps = [];
     this.events = [];
     this.open = null; // the event still going on
-    this.lastDrips = 0;
+    this.lastDrips = dripsSoFar;
     this.rate = { sum: 0, n: 0 };
   }
 
@@ -130,15 +130,39 @@ export class EventLog {
 
 const isSpan = (e) => e && typeof e === 'object' && Number.isFinite(e.start) && Number.isFinite(e.end);
 
-// Saved text -> session, or null. A session with no end was cut off: the
-// battery died, or the page was closed.
-export function parseSession(json) {
-  let s;
+const MAX_NIGHTS = 7;
+
+function parse(json) {
   try {
-    s = JSON.parse(json);
+    return JSON.parse(json);
   } catch {
     return null;
   }
+}
+
+export const parseSession = (json) => readSession(parse(json));
+
+// Saved text -> nights, oldest first.
+export function parseNights(json) {
+  const list = parse(json);
+  return Array.isArray(list) ? list.map(readSession).filter(Boolean) : [];
+}
+
+// Adds a night to the saved text, or updates it if it's already there.
+export function saveNight(json, log) {
+  const list = parse(json);
+  const others = (Array.isArray(list) ? list : []).filter((n) => readSession(n) && n.startedAt !== log.startedAt);
+  return JSON.stringify([...others, log].slice(-MAX_NIGHTS));
+}
+
+export function forgetNight(json, startedAt) {
+  const list = parse(json);
+  return JSON.stringify((Array.isArray(list) ? list : []).filter((n) => n?.startedAt !== startedAt));
+}
+
+// Checks a saved session. One with no end was cut off: the battery died, or
+// the page was closed.
+function readSession(s) {
   if (s?.version !== 1 || !Number.isFinite(s.startedAt) || !Number.isFinite(s.lastSeen)) return null;
   const interrupted = !Number.isFinite(s.endedAt);
   return {
