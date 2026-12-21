@@ -77,16 +77,26 @@ Use only these APIs. Don't make up methods that "should" exist.
 
 **Done when:** the held-out room scores at least 85% on `drip` and `running`. If it doesn't, record more clips, especially `quiet` noise, before going on.
 
-## Phase 3: Live detection, drip counting, gallons (Week 2, about 5 hours)
+## Phase 3: Live detection, drip counting, gallons (Week 2, about 5 hours) — BUILT Dec 21
+
+**Built Dec 21:** `web/listen.html`, linked from the recorder. It has the live label, the drip count, gallons per year, "measure my drip" and a 60-second check. **Tested on made-up sounds only.** What's left for you:
+1. Train the model on your real clips (`npm run train`). The page won't listen without `web/model.json`.
+2. Run the 60-second check at 3 drip speeds and count by hand. Those are the numbers for the video.
+3. Measure your own drip: catch 100 drips in a measuring cup. This matters for the video, because 60 drips a minute at 0.25 mL is about 2,080 gallons a year, while the EPA line says more than 3,000 for a drip a second. That works out to at least 0.36 mL a drip.
 
 **Build:**
-- **Live labels.** Every second, compute the same 34 features, scale them, and run the model in JavaScript. That's about 20 lines: matrix multiply, `relu`, then softmax. Show the label and confidence in big text.
+- **Live labels.** Every second, compute the same 38 features, scale them, and run the model in JavaScript. That's about 20 lines: matrix multiply, `relu`, then softmax. Show the label and confidence in big text.
 - **Drip counter.** While the label is `drip`, count spikes in flux (our own `spectralFlux()` in `features.js`) or `rms` above a threshold. Ignore any spike within 150 ms of the last one so one drip isn't counted twice.
 - **Gallons per year.** Use drips per minute × 525,600 × drip size in mL ÷ 3,785.41. The default drip size is 0.25 mL, from the USGS. Add a "measure my drip" button: count 100 drips into a measuring cup and type in the mL.
 
 **Done when:** at 3 different drip speeds, the app's count over 60 seconds is within 10% of a count you do by hand. Write these numbers down, because they go in the video.
 
-## Phase 4: Phone app and night mode (Week 3, Nov 30–Dec 6, about 5 hours)
+## Phase 4: Phone app and night mode (Week 3, Nov 30–Dec 6, about 5 hours) — SIMPLE VERSION BUILT Dec 21
+
+**Built Dec 21:** night mode, the morning summary and the phantom-flush alert, all on the detector page. **Not yet run on a phone, and not deployed.** What's left for you:
+1. Deploy once the model is trained.
+2. Run one night in a bathroom, plugged in, with the screen facing up. Check in the morning that the summary covers the whole night.
+3. Flush once with night mode on. The refill should *not* set off the alert.
 
 **Build:**
 - Deploy the site to Vercel and open it on your phone.
