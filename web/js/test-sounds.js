@@ -41,10 +41,18 @@ function plink(sampleRate, amp, rand, pitch) {
   return out;
 }
 
+// The echo a hard, tiled room adds. `rt60` is the seconds it takes to fade by 60 dB.
+function tail(sampleRate, amp, rt60, rand) {
+  const out = noise(Math.round(sampleRate * rt60), amp, rand, 0.5);
+  for (let i = 0; i < out.length; i++) out[i] *= Math.exp((-6.91 * i) / (sampleRate * rt60));
+  return out;
+}
+
 // Returns the samples and the exact time of every drip, so a count can be checked.
 // pitch: give every drip the same note, in Hz.
+// echo: seconds of tiled-room echo after each drip.
 // jitter: how uneven the gaps are. splash: a second, quieter plink after some drips.
-export function drips({ perMinute, seconds, sampleRate = 48000, amp = 0.12, jitter = 0.08, splash = 0.4, pitch, background, seed = 1 }) {
+export function drips({ perMinute, seconds, sampleRate = 48000, amp = 0.12, jitter = 0.08, splash = 0.4, pitch, echo = 0, background, seed = 1 }) {
   const rand = rng(seed * 7919);
   const n = Math.round(seconds * sampleRate);
   const samples = background ? background.slice(0, n) : noise(n, 0.004, rand);
@@ -57,6 +65,7 @@ export function drips({ perMinute, seconds, sampleRate = 48000, amp = 0.12, jitt
     const loud = amp * (0.7 + rand() * 0.6);
     const at = Math.round(t * sampleRate);
     mix(samples, plink(sampleRate, loud, rand, pitch), at);
+    if (echo) mix(samples, tail(sampleRate, loud * 0.3, echo, rand), at + Math.round(sampleRate * 0.005));
     if (rand() < splash) mix(samples, plink(sampleRate, loud * 0.4, rand, pitch), at + Math.round(sampleRate * (0.03 + rand() * 0.06)));
   }
   return { samples, times };

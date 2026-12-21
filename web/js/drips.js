@@ -22,6 +22,10 @@ const RATIO = 0.6; // ...and by this share of the background level
 const MIN_PEAK = 12; // steady noise peaks near this, so nothing smaller is a drip
 const GATE = 2; // ignore a frequency until it is this many times its background
 const BACKGROUND_S = 0.9; // how fast the background level follows the room
+const FADE_S = 0.1; // a drip fades this fast; a tap turning on stays loud
+const FADE_TO = 0.6; // lower misses drips in echoey rooms, higher counts taps turning on
+const ECHO = 0.3; // right after a drip, a peak needs this share of its height...
+const ECHO_S = 0.25; // ...and the bar falls away this fast
 const LOOKBACK_S = 3.5; // the label takes about this long to settle on "drip"
 const RATE_WINDOW_S = 20;
 const RATE_MIN_ONSETS = 5; // slow drips: reach back for this many...
@@ -52,41 +56,45 @@ export class Framer {
   }
 }
 
-// Samples -> spectral flux for each overlapping frame, with the time of the frame's middle.
+// How far each frequency sticks out above its background, in multiples of it.
+function above(amp, background) {
+  return amp.map((v, i) => Math.max(0, v / (background[i] + 1e-6) - GATE));
+}
+
+// Samples -> one entry per overlapping frame:
+// t: the time of the frame's middle. flux: how suddenly it got louder.
+// amp and background: its spectrum, and the usual spectrum just before it.
 // Flux here is in "times the background" units, so it reads the same on any phone.
 export class FluxTracker {
   constructor(Meyda, sampleRate) {
     this.Meyda = Meyda;
     this.sampleRate = sampleRate;
-    this.framer = new Framer();
-    this.prev = null;
+    this.restart(0);
     this.background = null; // usual level of each frequency
     this.frames = 0;
     this.follow = HOP / sampleRate / BACKGROUND_S;
   }
 
-  // How far each frequency sticks out above its own background.
-  aboveBackground(amp) {
-    this.background ??= Float32Array.from(amp);
-    this.frames += 1;
-    const bg = this.background;
-    const follow = Math.max(1 / this.frames, this.follow);
-    const out = new Float32Array(amp.length);
-    for (let i = 0; i < amp.length; i++) {
-      out[i] = Math.max(0, amp[i] / (bg[i] + 1e-6) - GATE);
-      bg[i] += follow * (amp[i] - bg[i]);
-    }
-    return out;
+  // The next sample was heard at `t` seconds. Used at the start and after lost sound.
+  restart(t) {
+    this.from = t;
+    this.framer = new Framer();
+    this.prev = null;
   }
 
   push(samples) {
     this.Meyda.bufferSize = BUFFER_SIZE;
     this.Meyda.sampleRate = this.sampleRate;
     return this.framer.push(samples).map(({ frame, end }) => {
-      const loud = this.aboveBackground(this.Meyda.extract('amplitudeSpectrum', frame));
+      const amp = Float32Array.from(this.Meyda.extract('amplitudeSpectrum', frame));
+      const background = (this.background ??= amp);
+      const loud = above(amp, background);
       const flux = spectralFlux(loud, this.prev);
       this.prev = loud;
-      return { t: (end - BUFFER_SIZE / 2) / this.sampleRate, flux };
+      this.frames += 1;
+      const follow = Math.max(1 / this.frames, this.follow);
+      this.background = background.map((v, i) => v + follow * (amp[i] - v));
+      return { t: this.from + (end - BUFFER_SIZE / 2) / this.sampleRate, flux, amp, background };
     });
   }
 }
@@ -96,37 +104,63 @@ function median(sorted) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-// Finds peaks that stand out from the last couple of seconds. The middle value
-// (median) is used for the background because the drips themselves barely move it.
+const total = (list) => list.reduce((n, v) => n + v, 0);
+
+// Finds peaks that stand out from the last couple of seconds and then fade.
+// The middle value (median) is used for the usual level because the drips
+// themselves barely move it.
 export class OnsetDetector {
   constructor() {
-    this.history = []; // { t, v }
-    this.a = null; // the frame before last
-    this.b = null; // the last frame: a peak if it beats both neighbours
+    this.history = []; // recent frames
+    this.before = null;
+    this.frame = null; // the last frame: a peak if it beats both neighbours
+    this.maybe = null; // a peak waiting to see if the sound fades
     this.last = -Infinity;
+    this.lastHeight = 0;
   }
 
-  threshold() {
-    const sorted = this.history.map((h) => h.v).sort((x, y) => x - y);
+  threshold(t) {
+    const sorted = this.history.map((h) => h.flux).sort((x, y) => x - y);
     const mid = median(sorted);
     const spread = median(sorted.map((v) => Math.abs(v - mid)).sort((x, y) => x - y)) * 1.4826;
-    return Math.max(mid + Math.max(SPREAD * spread, RATIO * mid), MIN_PEAK);
+    const echo = ECHO * this.lastHeight * Math.exp((this.last - t) / ECHO_S);
+    return Math.max(mid + Math.max(SPREAD * spread, RATIO * mid), MIN_PEAK, echo);
   }
 
-  // Returns the time of a new onset, or null. Peaks are confirmed one frame late.
-  push(t, value) {
-    const v = Number.isFinite(value) ? value : 0;
-    const { a, b } = this;
+  isPeak(next) {
+    const { before, frame } = this;
+    return (
+      before &&
+      frame.flux >= before.flux &&
+      frame.flux > next.flux &&
+      frame.t - this.last >= REFRACTORY_S &&
+      this.history.length >= WARMUP_FRAMES &&
+      frame.flux > this.threshold(frame.t)
+    );
+  }
+
+  // One frame from FluxTracker. Returns the time of a drip, or null. The answer
+  // comes about a tenth of a second after the drip, once the sound has faded.
+  push({ t, flux, amp, background }) {
+    const next = { t, flux: Number.isFinite(flux) ? flux : 0, amp, background };
     let hit = null;
-    if (a && b && b.v >= a.v && b.v > v && b.t - this.last >= REFRACTORY_S && this.history.length >= WARMUP_FRAMES) {
-      if (b.v > this.threshold()) {
-        this.last = b.t;
-        hit = b.t;
+    if (this.frame && this.isPeak(next)) {
+      const { t: at, amp: loud, background: usual } = this.frame;
+      this.last = at;
+      this.lastHeight = this.frame.flux;
+      this.maybe = { at, usual, need: total(above(loud, usual)) * FADE_TO, faded: false };
+    }
+    const m = this.maybe;
+    if (m) {
+      m.faded ||= total(above(amp, m.usual)) < m.need;
+      if (t - m.at >= FADE_S) {
+        if (m.faded) hit = m.at;
+        this.maybe = null;
       }
     }
-    this.a = b;
-    this.b = { t, v };
-    this.history.push(this.b);
+    this.before = this.frame;
+    this.frame = next;
+    this.history.push({ t, flux: next.flux });
     while (this.history[0].t < t - HISTORY_S) this.history.shift();
     return hit;
   }

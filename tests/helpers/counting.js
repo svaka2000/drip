@@ -15,8 +15,8 @@ export function findOnsets(samples, sampleRate = 48000) {
   const detector = new OnsetDetector();
   const onsets = [];
   for (let i = 0; i + 1024 <= samples.length; i += 1024) {
-    for (const { t, flux } of tracker.push(samples.subarray(i, i + 1024))) {
-      const hit = detector.push(t, flux);
+    for (const frame of tracker.push(samples.subarray(i, i + 1024))) {
+      const hit = detector.push(frame);
       if (hit !== null) onsets.push(hit);
     }
   }
@@ -49,6 +49,12 @@ export function countingTests(perMinute) {
   test(`counts ${perMinute} drips a minute within 10% when every drip has the same pitch`, () => {
     const background = quiet({ seconds: 60, amp: 0.02, seed: 8 });
     const { samples, times } = drips({ perMinute, seconds: 60, background, pitch: 1500, seed: 8 });
+    within(findOnsets(samples).length, times.length, 10);
+  });
+
+  test(`counts ${perMinute} drips a minute within 10% in an echoey tiled room`, () => {
+    const background = quiet({ seconds: 60, amp: 0.004, seed: 11 });
+    const { samples, times } = drips({ perMinute, seconds: 60, background, echo: 1, seed: 11 });
     within(findOnsets(samples).length, times.length, 10);
   });
 }

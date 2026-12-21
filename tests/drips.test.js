@@ -62,6 +62,17 @@ test('steady noise, a fan and running water have almost no onsets', () => {
   assert.ok(findOnsets(running({ seconds: 60, seed: 6 })).length <= 6);
 });
 
+// Turning on a tap or a fan is one sudden jump in loudness that stays loud.
+test('a tap or fan switching on is not counted as drips', () => {
+  for (const make of [running, (o) => fan({ ...o, amp: 0.1 })]) {
+    const samples = quiet({ seconds: 20, seed: 13 });
+    const on = make({ seconds: 12, seed: 13 });
+    for (let i = 0; i < on.length; i++) samples[48000 * 8 + i] += on[i];
+    const onsets = findOnsets(samples);
+    assert.ok(onsets.length <= 2, `counted ${onsets.length}`);
+  }
+});
+
 test('one loud bang does not hide the drips after it', () => {
   const { samples, times } = drips({ perMinute: 60, seconds: 60, seed: 12 });
   const rand = rng(5);
@@ -78,7 +89,8 @@ function feed(detector, peaks, seconds, base = 6) {
   for (let i = 0; i * HOP < seconds; i++) {
     const t = i * HOP;
     const peak = peaks.find((p) => Math.abs(p.t - t) < HOP / 2);
-    const hit = detector.push(t, peak ? peak.v : base * (1 + wiggle() * 0.05));
+    const v = peak ? peak.v : base * (1 + wiggle() * 0.05);
+    const hit = detector.push({ t, flux: v, amp: [v], background: [base] });
     if (hit !== null) hits.push(hit);
   }
   return hits;
@@ -101,7 +113,9 @@ test('a tiny wobble over a near-silent background is not a drip', () => {
 
 test('digital silence and bad numbers never count', () => {
   const d = new OnsetDetector();
-  for (let i = 0; i < 400; i++) assert.equal(d.push(i * HOP, i % 7 ? 0 : NaN), null);
+  for (let i = 0; i < 400; i++) {
+    assert.equal(d.push({ t: i * HOP, flux: i % 7 ? 0 : NaN, amp: [0], background: [0] }), null);
+  }
 });
 
 // ---------- the counter: only counts while the label is drip ----------
