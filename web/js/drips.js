@@ -232,4 +232,9 @@ export class DripCounter {
     const overdue = now - used[0] - span / gaps;
     return (gaps / Math.max(span, overdue)) * 60;
   }
+
+  // The speed as of the last drip counted, for after the dripping has stopped.
+  lastPerMinute() {
+    return this.onsets.length ? this.perMinute(this.onsets.at(-1)) : null;
+  }
 }

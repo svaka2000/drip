@@ -204,3 +204,16 @@ test('reset clears the count', () => {
   c.onset(6);
   assert.equal(c.total, 1);
 });
+
+test('once dripping stops, the last speed is the real one, not the fading live one', () => {
+  const c = new DripCounter();
+  assert.equal(c.lastPerMinute(), null);
+  c.setDripping(true, 0);
+  let t = 0;
+  for (let i = 0; i < 45; i++) c.onset((t += 60 / 90));
+  c.setDripping(false, t + 4);
+  assert.ok(c.perMinute(t + 4) < 85, 'the live speed has started to fall');
+  assert.ok(Math.abs(c.lastPerMinute() - 90) < 0.5, String(c.lastPerMinute()));
+  c.reset();
+  assert.equal(c.lastPerMinute(), null);
+});
