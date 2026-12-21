@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FEATURE_NAMES } from '../web/js/features.js';
-import { validateModel, predictProba, predict, selfCheck } from '../web/js/model.js';
+import { validateModel, predictProba, predict, selfCheck, loadModel } from '../web/js/model.js';
 
 // A tiny model whose answer is easy to work out by hand:
 // 2 inputs -> 2 hidden (relu) -> 3 classes (softmax), identity scaler.
@@ -87,4 +87,29 @@ test('selfCheck catches a corrupted weight', () => {
   const m = fixture();
   m.layers[0].W[0][0] += 0.5;
   assert.equal(selfCheck(m).ok, false);
+});
+
+// ---------- loading ----------
+
+async function loadWith(response) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => response;
+  try {
+    return await loadModel('model.json', FEATURE_NAMES);
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test('a missing model file is told apart from other failures', async () => {
+  await assert.rejects(loadWith({ ok: false, status: 404 }), (e) => e.code === 'missing');
+  await assert.rejects(loadWith({ ok: false, status: 503 }), (e) => e.code !== 'missing');
+});
+
+test('a good model file loads, and a corrupted one is refused', async () => {
+  const good = await loadWith({ ok: true, json: async () => fixture() });
+  assert.equal(good.version, 1);
+  const bad = fixture();
+  bad.layers[0].W[0][0] += 0.5;
+  await assert.rejects(loadWith({ ok: true, json: async () => bad }), /self-check/);
 });

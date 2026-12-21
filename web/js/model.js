@@ -73,7 +73,10 @@ export function selfCheck(m, tol = 1e-9) {
 
 export async function loadModel(url, expectedFeatures) {
   const res = await fetch(url, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`No trained model yet (${res.status}). Run train/train.py first.`);
+  if (res.status === 404) {
+    throw Object.assign(new Error('No trained model yet. Run train/train.py first.'), { code: 'missing' });
+  }
+  if (!res.ok) throw new Error(`The model file would not load (${res.status}).`);
   const m = validateModel(await res.json(), expectedFeatures);
   const check = selfCheck(m);
   if (!check.ok) throw new Error(`Model self-check failed (difference ${check.maxDiff}).`);
