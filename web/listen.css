@@ -1,0 +1,383 @@
+/* The detector page. Colours, type and buttons come from styles.css. */
+
+:root {
+  --bar: rgb(43 41 37 / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bar: rgb(236 230 218 / 0.3);
+  }
+}
+
+.listen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.listen-head .wordmark {
+  font-size: 30px;
+  margin: 0;
+}
+
+.listen-head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.practice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed var(--ink);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.opening {
+  display: grid;
+  gap: 16px;
+}
+
+.big-line {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.as-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.opening .note {
+  margin: 0;
+}
+
+/* What it hears */
+.heard {
+  margin: 0 0 0 -4px;
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: min(28vw, 128px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.heard[data-label='running'],
+.heard[data-label=''] {
+  font-size: min(23vw, 128px);
+}
+
+.heard[data-label='drip'],
+.heard[data-label='running'],
+.heard[data-label='flush'] {
+  color: var(--accent);
+}
+
+.heard[data-label=''] {
+  color: var(--muted);
+}
+
+.sure {
+  margin: 16px 0 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  display: block;
+  width: 100%;
+  height: 72px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 16px;
+  margin: 20px 0 0;
+}
+
+.numbers > div {
+  display: grid;
+  align-content: start;
+}
+
+.numbers .wide {
+  grid-column: 1 / -1;
+}
+
+.numbers dd {
+  margin: 0;
+}
+
+.numbers dt {
+  font-size: 17px;
+  color: var(--muted);
+}
+
+.figure {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.figure.huge {
+  font-size: 84px;
+}
+
+/* The drip has stopped: keep the last numbers, but step them back. */
+.numbers[data-live='false'] #rate,
+.numbers[data-live='false'] #gallons {
+  color: var(--muted);
+}
+
+#live .actions {
+  margin-top: 20px;
+}
+
+/* Alerts turn the page's own colours inside out, so the accent stays for water. */
+.alert {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.alert p {
+  margin: 0;
+}
+
+.alert-title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.alert-title + p {
+  margin-top: 8px;
+}
+
+.alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.alert .on-alert {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.alert .text-button {
+  margin-top: 14px;
+  color: inherit;
+}
+
+.alert :focus-visible {
+  outline-color: var(--paper);
+}
+
+/* Tools */
+.tools {
+  display: grid;
+  gap: 40px;
+  margin-top: 12px;
+}
+
+.tools p {
+  margin: 0 0 14px;
+}
+
+.tools p.note:empty {
+  display: none;
+}
+
+.tools p.note {
+  margin: 10px 0 0;
+}
+
+.answer label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.field .primary {
+  width: auto;
+}
+
+#check-left {
+  margin: 0;
+}
+
+#check-results {
+  margin-top: 16px;
+}
+
+.switch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 14px;
+}
+
+.switch input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Morning summary */
+.summary {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.night-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.night-pick select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.summary .big-line {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts > div,
+.events li {
+  display: grid;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts > div {
+  grid-template-columns: 1fr auto;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.events {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events li {
+  grid-template-columns: 5.2em 1fr auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.events .phantom {
+  font-weight: 600;
+}
+
+.events .long {
+  color: var(--muted);
+}
+
+/* Night mode: dark in any theme, so the bathroom stays dark. */
+.night {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+  border: 0;
+  background: #0d0c0a;
+  color: #8f887b;
+  --ink: #8f887b;
+  --line: rgb(236 230 218 / 0.22);
+}
+
+.night[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.night-middle {
+  grid-row: 2;
+  align-self: center;
+}
+
+.night p {
+  margin: 0;
+}
+
+.night p + p {
+  margin-top: 10px;
+}
+
+.night-clock {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: min(24vw, 120px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #b8b0a1;
+  white-space: nowrap;
+}
+
+.night .secondary {
+  grid-row: 3;
+}

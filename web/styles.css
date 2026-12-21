@@ -371,6 +371,15 @@ td.ok {
   margin: 0;
 }
 
+.footer p + p {
+  margin-top: 8px;
+}
+
+.footer a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .label-button,
   .chips button,

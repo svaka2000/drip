@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Drip: listen for leaks</title>
+    <meta name="description" content="Drip listens for dripping faucets and running toilets, and estimates the gallons they waste. Audio never leaves your phone." />
+    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1c19" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="listen.css" />
+    <script defer src="vendor/meyda-5.6.3.min.js"></script>
+    <script type="module" src="js/listen.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="listen-head">
+        <h1 class="wordmark">Drip</h1>
+        <a href="index.html">Recorder</a>
+      </header>
+
+      <p id="practice" class="practice" hidden></p>
+
+      <section id="no-model" class="opening" aria-labelledby="no-model-heading" hidden>
+        <h2 id="no-model-heading" class="big-line">The model hasn’t been trained yet.</h2>
+        <p id="no-model-text" class="lede">
+          Drip has to learn from real recordings before it can tell a drip from a fan. Record some clips, then train the
+          model on your computer.
+        </p>
+        <a class="primary as-button" href="index.html">Open the recorder</a>
+      </section>
+
+      <section id="opening" class="opening" aria-labelledby="opening-heading" hidden>
+        <h2 id="opening-heading" class="big-line">Listen for a leak.</h2>
+        <p class="lede">Put your phone near a sink or a toilet. Drip counts the drips and works out the water they waste.</p>
+        <button id="start" class="primary" type="button">Start listening</button>
+        <p id="start-status" class="note" role="status"></p>
+      </section>
+
+      <section id="live" aria-labelledby="live-heading" hidden>
+        <h2 id="live-heading" class="visually-hidden">What Drip hears</h2>
+        <p id="label" class="heard" aria-live="polite">listening</p>
+        <p id="sure" class="sure">Getting used to the room</p>
+        <canvas id="strip" class="strip" role="img" aria-label="The last 12 seconds of sound, with a mark for every drip counted"></canvas>
+
+        <div id="paused" class="alert" role="alert" hidden>
+          <p class="alert-title">The phone paused the microphone.</p>
+          <button id="resume" class="on-alert" type="button">Keep listening</button>
+        </div>
+
+        <div id="phantom" class="alert" role="alert" hidden>
+          <p class="alert-title">Water is running with no flush.</p>
+          <p id="phantom-text"></p>
+          <div class="alert-actions">
+            <button id="phantom-ok" class="on-alert" type="button">Got it</button>
+            <button id="phantom-off" class="text-button" type="button">Turn off this alert</button>
+          </div>
+        </div>
+
+        <dl id="numbers" class="numbers">
+          <div>
+            <dd id="count" class="figure">0</dd>
+            <dt>drips</dt>
+          </div>
+          <div>
+            <dd id="rate" class="figure">–</dd>
+            <dt>a minute</dt>
+          </div>
+          <div class="wide">
+            <dd id="gallons" class="figure huge">–</dd>
+            <dt id="gallons-note">gallons a year</dt>
+          </div>
+        </dl>
+        <p id="rate-warning" class="note" hidden></p>
+        <div class="actions">
+          <button id="restart" class="secondary" type="button">Restart count</button>
+          <button id="stop" class="text-button" type="button">Stop listening</button>
+        </div>
+      </section>
+
+      <div id="tools" class="tools" hidden>
+        <section aria-labelledby="check-heading">
+          <h2 id="check-heading" class="label-heading">60-second check</h2>
+
+          <div id="check-idle">
+            <p>Count the drips yourself for a minute while Drip counts too, then compare.</p>
+            <button id="check-start" class="secondary" type="button">Start the 60 seconds</button>
+          </div>
+
+          <div id="check-run" hidden>
+            <p id="check-phase" aria-live="polite"></p>
+            <p id="check-left" class="figure huge" aria-hidden="true"></p>
+            <button id="check-cancel" class="text-button" type="button">Cancel</button>
+          </div>
+
+          <form id="check-answer" class="answer" novalidate hidden>
+            <label for="hand">Time’s up. How many did you count?</label>
+            <div class="field">
+              <input id="hand" name="hand" type="text" inputmode="numeric" autocomplete="off" />
+              <button class="primary" type="submit">Compare</button>
+            </div>
+          </form>
+
+          <p id="check-message" class="note" role="status"></p>
+
+          <div id="check-results" hidden>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th scope="col">Time</th><th scope="col">You</th><th scope="col">Drip</th><th scope="col">Difference</th></tr>
+                </thead>
+                <tbody id="check-rows"></tbody>
+              </table>
+            </div>
+            <button id="check-clear" class="text-button" type="button">Delete these results</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="size-heading">
+          <h2 id="size-heading" class="label-heading">Drip size</h2>
+          <p id="size-now"></p>
+          <form id="size-form" class="answer" novalidate>
+            <label for="ml">To measure yours, catch 100 drips in a measuring cup. How many mL?</label>
+            <div class="field">
+              <input id="ml" name="ml" type="text" inputmode="decimal" autocomplete="off" />
+              <button class="secondary" type="submit">Save</button>
+            </div>
+          </form>
+          <p id="size-message" class="note" role="status"></p>
+          <button id="size-reset" class="text-button" type="button" hidden>Go back to 0.25 mL</button>
+        </section>
+
+        <section aria-labelledby="night-heading">
+          <h2 id="night-heading" class="label-heading">Overnight</h2>
+          <p>Leave the phone plugged in near the toilet or sink. Drip keeps the screen on, but dark, and writes down what it hears.</p>
+          <button id="night-start" class="primary" type="button">Start night mode</button>
+          <label class="switch">
+            <input id="phantom-toggle" type="checkbox" />
+            <span>Alert me when water runs for 10 seconds with no flush</span>
+          </label>
+
+          <div id="summary" class="summary" hidden>
+            <label id="night-pick" class="night-pick" hidden>
+              <span>Night of</span>
+              <select id="night-select"></select>
+            </label>
+            <h3 id="summary-headline" class="big-line"></h3>
+            <p id="summary-when"></p>
+            <p id="summary-gap" class="note" hidden></p>
+            <dl id="summary-facts" class="facts"></dl>
+            <ol id="summary-events" class="events"></ol>
+            <button id="summary-all" class="text-button" type="button" hidden></button>
+            <button id="summary-delete" class="text-button" type="button">Delete this night</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p>Audio never leaves this phone, and it isn’t saved. Drip only keeps counts and times, on this phone.</p>
+        <p id="model-note" hidden></p>
+      </footer>
+    </main>
+
+    <dialog id="night" class="night" aria-labelledby="night-clock">
+      <p id="night-practice" class="practice" hidden></p>
+      <div class="night-middle">
+        <p id="night-clock" class="night-clock"></p>
+        <p id="night-status"></p>
+        <p id="night-last"></p>
+        <p id="night-awake" role="status"></p>
+      </div>
+      <button id="night-stop" class="secondary" type="button">Stop and see the summary</button>
+    </dialog>
+  </body>
+</html>

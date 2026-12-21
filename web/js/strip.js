@@ -1,0 +1,71 @@
+// The strip of recent sound: loudness as bars, with a mark for every drip counted.
+
+const SPAN_S = 12;
+const BAR = 3; // px per bar, including the gap
+
+export class Strip {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.levels = []; // { t, h } with h from 0 to 1
+    this.drips = [];
+  }
+
+  level(t, rms) {
+    const h = Math.max(0, Math.min(1, (20 * Math.log10(rms + 1e-8) + 70) / 60));
+    this.levels.push({ t, h });
+    while (this.levels[0].t < t - SPAN_S - 1) this.levels.shift();
+  }
+
+  drip(t) {
+    this.drips.push(t);
+    while (this.drips[0] < t - SPAN_S - 1) this.drips.shift();
+  }
+
+  clear() {
+    this.levels = [];
+    this.drips = [];
+  }
+
+  draw(now) {
+    const { canvas } = this;
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const css = getComputedStyle(canvas);
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    // Bars sit on a fixed time grid, so they slide instead of shimmering.
+    const slot = (SPAN_S * BAR) / w;
+    const top = 16; // room for the drip marks
+    const loudest = new Map();
+    for (const { t, h: v } of this.levels) {
+      const k = Math.floor(t / slot);
+      loudest.set(k, Math.max(loudest.get(k) ?? 0, v));
+    }
+    const x = (t) => w - ((now - t) / SPAN_S) * w;
+    g.fillStyle = css.getPropertyValue('--bar');
+    for (const [k, v] of loudest) {
+      const tall = Math.max(2, v * (h - top));
+      g.fillRect(x(k * slot), h - tall, BAR - 1, tall);
+    }
+
+    g.fillStyle = css.getPropertyValue('--accent');
+    for (const t of this.drips) {
+      const at = x(t);
+      g.fillRect(at - 1, 9, 2, h - 9);
+      // a drop: round at the bottom, pointed at the top
+      g.beginPath();
+      g.moveTo(at, 0);
+      g.quadraticCurveTo(at + 5, 6, at + 4.2, 9);
+      g.arc(at, 9, 4.2, 0, Math.PI);
+      g.quadraticCurveTo(at - 5, 6, at, 0);
+      g.fill();
+    }
+  }
+}
