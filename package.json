@@ -11,6 +11,7 @@
     "setup:net": "sh train/setup.sh",
     "train": ".venv/bin/python train/finetune.py final --name mn10_as --width 1.0 --epochs 20",
     "test:counts": "node train/test_counts.js",
+    "test:tap": "node train/test_tap.js",
     "test:net": ".venv/bin/python train/test_net.py",
     "test:live": "node train/live.js eval",
     "export": ".venv/bin/python train/export_net.py"

@@ -41,3 +41,15 @@ Rows are the real sound, columns are what Drip said.
 
 Precision: when Drip says this sound, how often it's right. Recall: how many of the real ones it found.
 These are recordings from the internet, not a test in a home.
+
+## The same exam in a browser
+
+[The exam page](https://drip-lilac-seven.vercel.app/exam) runs the same 1,529 clips in your own browser. Those copies are compressed to MP3 so they download faster, which changes some close calls.
+
+| Browser engine, on a Mac | Right | Time |
+|---|---:|---:|
+| Chromium | 1,415 of 1,529 (92.5%) | 7 to 9 seconds |
+| WebKit, the engine Safari uses | 1,415 of 1,529 (92.5%) | 7 to 9 seconds |
+
+The short exam, a fixed sample of 200 clips with the same mix of sounds, gets 187 of 200 (93.5%).
+`train/pack_exam.py` makes the files, and `web/js/exam.js` runs them.
