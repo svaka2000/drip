@@ -9,6 +9,7 @@ import { StayAwake } from './wakelock.js';
 import { CountTest } from './counttest.js';
 import { DEFAULT_DROP_ML, gallonsPerYear, dropSizeFrom100, formatGallons, formatPercent } from './gallons.js';
 import { Water } from './water.js';
+import { dialogClosed, dialogOpening } from './edges.js';
 import { SPOUT, tipOf } from './spout.js';
 import { Grains } from './grains.js';
 import { openYear } from './year.js';
@@ -227,7 +228,7 @@ async function finishRecording() {
   if (mic !== playing) return; // they've already gone back
   for (const tick of waiting.splice(0)) take(tick);
   hold();
-  text('sure', `That was the whole recording. ${verdict()}`);
+  text('sure', `The recording ended. ${verdict()}`);
   renderCredit($('playing'), 'That was', sample);
 }
 
@@ -407,7 +408,7 @@ function render() {
   $('numbers').dataset.live = String(live || rate === null);
   text('count-note', heard?.drips === 1 ? 'drip counted' : 'drips counted');
   text('rate', rate === null ? '–' : Math.round(rate));
-  text('rate-note', live && heard.beat ? `a minute, one every ${heard.beat.toFixed(1)} s` : 'a minute');
+  text('rate-note', live && heard.beat ? `a minute, ${heard.beat.toFixed(1)} s apart` : 'a minute');
   text('gallons', formatGallons(gallonsPerYear(rate, settings.dropMl)));
   text('gallons-note', `gallons a year${rate === null || live ? '' : ', at the last drip’s speed'}`);
   show('next', rate !== null && heard.drips >= ENOUGH_DRIPS);
@@ -602,10 +603,13 @@ function submitSize(e) {
 
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-function startNight() {
+async function startNight() {
+  if (night) return;
   log = newLog();
   night = { savedAt: 0 };
   show('phantom', false);
+  await dialogOpening('night');
+  if (!night) return;
   $('night').showModal();
   nightTick(true);
   renderAwake(awake.status);
@@ -633,6 +637,7 @@ function stopNight() {
   night = null;
   log = newLog();
   $('night').close();
+  dialogClosed();
   renderNights(ended.startedAt);
   if (!stored) showNight(parseNights(JSON.stringify([ended]))[0]);
   $('summary').scrollIntoView({ block: 'start' });

@@ -7,6 +7,7 @@
 import { qrSvg } from './qr.js';
 import { formatGallons, gallonsPerYear } from './gallons.js';
 import { cleanPlace, linkFor } from './leak-link.js';
+import { dialogClosed, dialogOpening } from './edges.js';
 
 const W = 400; // 100 units to an inch: a real tag is 4 by 8 inches
 const H = 800;
@@ -439,7 +440,7 @@ export async function openTag({ onClose, ...heard }) {
       <p class="tag-said" role="status"></p>
     </form>`;
   document.body.append(sheet);
-  await Promise.all([needCss(), fontsReady()]);
+  await Promise.all([needCss(), fontsReady(), dialogOpening('tag')]);
   const said = sheet.querySelector('.tag-said');
   const input = sheet.querySelector('input');
   input.value = leak.place;
@@ -495,6 +496,7 @@ export async function openTag({ onClose, ...heard }) {
     hung.stop();
     setPrint(null);
     sheet.remove();
+    dialogClosed();
     onClose?.();
   });
 }

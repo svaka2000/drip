@@ -66,6 +66,8 @@ canvas, svg, img { display: block; }
 .water-turn { mix-blend-mode: difference; }
 .water-lift { mix-blend-mode: color-dodge; }
 .water-tint { mix-blend-mode: lighten; }
+.water-edge.is-top { height: 12px; bottom: auto; } /* see js/edges.js */
+.water-edge.is-bottom { height: 6px; top: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }

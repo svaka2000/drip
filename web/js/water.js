@@ -3,6 +3,8 @@
 // white, the third tints the rest blue. So black words on white become white
 // words on blue, exactly at the waterline, and a blue button becomes a white one.
 
+import { waterAt } from './edges.js';
+
 const GAP = 6; // px between the points that make up the surface
 const STEP = 1 / 60;
 const GRAVITY = 3200; // px per second per second
@@ -146,6 +148,7 @@ export class Water {
 
   paint() {
     const top = this.surface;
+    waterAt(top < -12, this.h - top > 12);
     this.layers.forEach((c, k) => {
       const g = c.getContext('2d');
       g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
