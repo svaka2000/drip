@@ -1,6 +1,7 @@
 // The whole exam, run here. A wall of tiles, one per clip.
 
 import { CLASSES, QUIET, best, cut, findStart, layWall, mark, percent, tileCells, unpack } from '../exam/paper.js';
+import { fetchNetwork, fetchRunner } from './network-files.js';
 
 const $ = (id) => document.getElementById(id);
 const NAMES = ['drip', 'running water', 'flush', 'no leak'];
@@ -166,6 +167,8 @@ async function openFile(f) {
   return lastOpened;
 }
 
+let network = null; // the network's files, once they're asked for
+
 function workerCount() {
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
   return phone ? 2 : Math.max(2, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2)));
@@ -206,11 +209,7 @@ function sit(list, onAnswer) {
       w.onmessage = ({ data }) => {
         if (over) return;
         if (data.type === 'error') return end(new Error(`The network stopped: ${data.message} Reload the page and try again.`));
-        if (data.type === 'ready') {
-          w.ready = true;
-          // The rest start once the first has the network, so it downloads once.
-          if (crew.length === 1) for (let k = 1; k < workerCount(); k++) hire();
-        }
+        if (data.type === 'ready') w.ready = true;
         if (data.type === 'answer') {
           w.busy -= 1;
           onAnswer(data.i, data.chances);
@@ -219,11 +218,20 @@ function sit(list, onAnswer) {
         feed(w);
       };
       w.onerror = () => end(new Error('The network would not start in this browser. Reload the page, or try Chrome or Safari.'));
-      w.postMessage({ type: 'load', base });
+      return w;
     };
 
     if (!left) return end();
-    hire();
+    for (let k = 0; k < workerCount(); k++) hire();
+    // Everyone gets a copy of the same download.
+    network ??= Promise.all([fetchNetwork(base), fetchRunner()]).then(([files, runner]) => ({ ...files, runner }));
+    network.then(
+      (files) => over || crew.forEach((w) => w.postMessage({ type: 'load', base, files })),
+      () => {
+        network = null;
+        end(new Error('The network stopped downloading. Check your connection, then press the button again.'));
+      },
+    );
     (async () => {
       const wanted = [...new Set(list.map((i) => clips[i].file))];
       for (const [n, f] of wanted.entries()) {

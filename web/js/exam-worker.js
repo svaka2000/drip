@@ -6,8 +6,8 @@ let network = null;
 let queue = Promise.resolve();
 
 const jobs = {
-  async load({ base }) {
-    network = await loadNetwork(base);
+  async load({ base, files }) {
+    network = await loadNetwork(base, files);
     self.postMessage({ type: 'ready', classes: network.info.classes });
   },
   async ask({ i, samples }) {

@@ -2,16 +2,16 @@
 // the whole thing, including how sound becomes the picture the network reads.
 
 import * as ort from '../vendor/ort/ort.wasm.min.mjs';
+import { fetchNetwork } from './network-files.js';
 
 ort.env.wasm.wasmPaths = new URL('../vendor/ort/', import.meta.url).href;
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = 'error';
 
-export async function loadNetwork(base) {
-  const [info, bytes] = await Promise.all([
-    get(new URL('info.json', base)).then((r) => r.json()),
-    get(new URL('drip.onnx', base)).then((r) => r.arrayBuffer()),
-  ]);
+// `files` is what network-files.js downloads, if someone already has.
+export async function loadNetwork(base, files) {
+  const { info, bytes, runner } = files ?? (await fetchNetwork(base));
+  if (runner) ort.env.wasm.wasmBinary = runner;
   const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] });
   const classify = async (samples) => {
     const out = await session.run({ samples: new ort.Tensor('float32', samples, [1, samples.length]) });
@@ -19,12 +19,6 @@ export async function loadNetwork(base) {
   };
   await selfCheck(info.check, classify);
   return { info, classify };
-}
-
-async function get(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url.pathname.split('/').at(-1)} would not load (${res.status}).`);
-  return res;
 }
 
 // The training computer saved its answers for a made-up chirp. If this phone
