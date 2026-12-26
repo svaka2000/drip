@@ -8,7 +8,7 @@ async function get(url) {
       if (!res.ok) throw new Error(`${url.pathname.split('/').at(-1)} would not load (${res.status}).`);
       return await (url.pathname.endsWith('.json') ? res.json() : res.arrayBuffer());
     } catch (err) {
-      if (!left) throw err;
+      if (!left) throw err instanceof TypeError ? new Error('Part of it didn’t download.') : err;
       await new Promise((r) => setTimeout(r, 400));
     }
   }

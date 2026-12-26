@@ -1,6 +1,7 @@
 // The page a tag's code opens. It shows the tag, and after the repair it checks
 // by ear whether the dripping stopped: tap on, tap off, wait, then listen.
 
+import './double-tap.js';
 import { Brain } from './brain.js';
 import { Mic } from './mic.js';
 import { StayAwake } from './wakelock.js';

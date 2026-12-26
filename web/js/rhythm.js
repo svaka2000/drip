@@ -11,8 +11,9 @@
 // 3. Pick the strongest chain of jumps that keeps to the beat. Splashes fall
 //    between beats, so they drop out.
 //
-// The numbers below were set on 16 real recordings and then checked once on 9
-// others. See data/drip-counts.json and `npm run test:counts`.
+// The numbers below were set on 16 real recordings and then checked on 9 others.
+// One of the 9 later showed a bug, so for that fix it wasn't a fresh test. See
+// data/drip-counts.json and `npm run test:counts`.
 
 const FRAME = 1024; // samples looked at together
 const FRAMES_A_SECOND = 93.75; // the same time step on every mic, whatever its sample rate

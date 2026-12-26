@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Drip: your phone can hear a leak</title>
-    <meta name="description" content="Drip listens for a leaking tap, counts the drips and works out the gallons a year. It runs on your phone, and no sound leaves it." />
+    <meta name="description" content="Drip listens for a leaking tap, counts the drips and figures out the gallons a year. It runs on your phone and no sound leaves it." />
     <meta property="og:title" content="Drip: your phone can hear a leak" />
-    <meta property="og:description" content="It counts the drips, plays you a year of them in 14 seconds, and writes the repair tag. No sound leaves your phone." />
+    <meta property="og:description" content="It counts the drips, plays you a whole year of them in about 15 seconds and makes a repair tag. No sound leaves your phone." />
     <meta property="og:image" content="https://drip-lilac-seven.vercel.app/cover.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f1f5f4" />
@@ -29,7 +29,7 @@
 
         <section id="opening" class="opening" aria-labelledby="opening-heading">
           <h1 id="opening-heading">Your phone can hear a leak.</h1>
-          <p class="lede">Drip listens to a leaking tap, counts the drips and works out the gallons a year. If you can’t hear the drip, you can see it. No sound leaves your phone.</p>
+          <p class="lede">Drip listens to a leaking tap, counts the drips and figures out the gallons a year. If you can’t hear the drip, you can see it. No sound leaves your phone.</p>
           <div class="choices">
             <button id="hear" class="btn btn--big" type="button">Hear a leak</button>
             <button id="start" class="btn btn--line btn--big" type="button">Use my microphone</button>
@@ -156,7 +156,7 @@
 
       <section class="band" aria-labelledby="why-heading">
         <h2 id="why-heading">A drip adds up.</h2>
-        <p>Leaks in US homes can waste nearly 1 trillion gallons of water a year. An average home loses more than 9,300 gallons, and about 1 home in 11 leaks 50 gallons or more every day. Those figures are from the <a href="https://www.epa.gov/watersense/fix-leak-week">EPA</a>, which says dripping faucets and worn toilet flappers are common causes. A leak has to be noticed before anyone fixes it.</p>
+        <p>Leaks in US homes can waste almost 1 trillion gallons of water a year. The average home’s leaks can waste more than 9,300 gallons a year, and about 1 in 11 homes leaks 50 gallons or more every day. Those numbers are from the <a href="https://www.epa.gov/watersense/fix-leak-week">EPA</a>, and it says dripping faucets and worn toilet flappers are common causes. Somebody has to notice a leak before anyone can fix it.</p>
       </section>
 
       <section class="band" aria-labelledby="duel-heading">
@@ -166,46 +166,46 @@
 
       <section class="band" aria-labelledby="fool-heading">
         <h2 id="fool-heading">Try to fool it.</h2>
-        <p>More real recordings, by people whose sounds Drip never heard while it was learning. One of them isn’t water. I picked clear ones, so the exam further down is the harder test.</p>
+        <p>These are more real recordings, from people Drip never heard while it was learning. One of them isn’t water. I picked clear ones, so the exam further down is harder.</p>
         <ul id="samples" class="samples"></ul>
       </section>
 
       <section class="band" aria-labelledby="ears-heading">
         <h2 id="ears-heading">Some people can’t hear it drip.</h2>
-        <p>More than half of Americans aged 75 and older have <a href="https://www.nidcd.nih.gov/health/statistics/quick-statistics-hearing">disabling hearing loss</a>. The person paying the water bill may be the one who can’t hear the leak. So Drip shows every drip it hears: a drop, a ripple and a big number.</p>
-        <p>Nobody who is deaf or hard of hearing has tried it yet. That is the next test it needs.</p>
+        <p>More than half of Americans 75 and older have <a href="https://www.nidcd.nih.gov/health/statistics/quick-statistics-hearing">disabling hearing loss</a>, so the person paying the water bill might be the one who can’t hear the leak. That’s why Drip shows you every drip it hears. A drop falls on the screen and a big number counts them.</p>
+        <p>Nobody who’s deaf or hard of hearing has tried it yet, so that’s the next test it needs.</p>
       </section>
 
       <section class="proof" aria-labelledby="proof-heading">
-        <h2 id="proof-heading">Don’t take my word for it.</h2>
+        <h2 id="proof-heading">Test it yourself.</h2>
         <a class="proof-tap" href="tap.html">
           <strong>Turn your laptop into a leaking tap</strong>
-          <span>It drips at a secret speed. Hold your phone next to it and see if Drip can work out the number.</span>
+          <span>It drips at a secret speed. Hold your phone next to it and see if Drip can figure it out.</span>
         </a>
         <a class="proof-exam" href="exam.html">
           <strong>Run the whole exam in your browser</strong>
-          <span>1,529 clips it had never heard. It gets 93% right, and you can listen to every mistake.</span>
+          <span>It’s 1,529 clips Drip had never heard. It gets 93% right, and you can listen to every one it got wrong.</span>
         </a>
       </section>
 
       <section id="how" class="band" aria-labelledby="how-heading">
         <h2 id="how-heading">How it works.</h2>
         <ol class="steps">
-          <li><h3>It knows the sound.</h3><p>A small neural network on your phone says what it hears: a drip, running water, a flush, or no leak. It started as <a href="https://github.com/fschmid56/EfficientAT">EfficientAT</a>, a free network that already knew everyday sounds. I trained it further on <span id="how-trained">1,572 real recordings from 859 people</span>.</p></li>
-          <li><h3>It finds the beat.</h3><p>Drips bounce, so one drip can make a tick, a hit and a splash. But a leaking tap keeps time like a slow clock. Drip finds that beat, and the splashes in between drop out. There are 66 drips in the first 10 seconds of 9 test recordings. My first version counted 121. This one counts 66.</p></li>
-          <li><h3>It does the math.</h3><p>Drips a minute, times the minutes in a year, times 0.25 mL a drip, which is the <a href="https://water.usgs.gov/edu/activity-drip.html">USGS estimate</a>.</p></li>
+          <li><h3>First it names the sound.</h3><p>A small neural network runs on your phone and decides if it’s hearing a drip, running water, a flush or no leak. It started as <a href="https://github.com/fschmid56/EfficientAT">EfficientAT</a>, which is a free network that already knew everyday sounds. Then it got more training on <span id="how-trained">1,572 real recordings from 859 people</span>.</p></li>
+          <li><h3>Then it finds the beat.</h3><p>Drips bounce, so one drip can make a tick, a hit and a splash. But a leaking tap keeps time, kind of like a slow clock. Drip finds that beat and only counts one drip each time, so the splashes in between don’t get counted. There are 66 drips in the first 10 seconds of 9 test recordings. My first version counted 121 and this one counts 66.</p></li>
+          <li><h3>Then it does the math.</h3><p>It’s just drips a minute times the minutes in a year times 0.25 mL a drip, which is the <a href="https://water.usgs.gov/edu/activity-drip.html">USGS estimate</a>.</p></li>
         </ol>
       </section>
 
       <section class="band" aria-labelledby="wrong-heading">
         <h2 id="wrong-heading">What it gets wrong.</h2>
         <ul class="wrong">
-          <li>When it calls a single two-second clip a drip, it’s right 79% of the time. So it waits until its answers agree before it counts.</li>
+          <li>When it calls a single two-second clip a drip, it’s right 79% of the time, so it waits until its answers agree before it counts.</li>
           <li>It can’t hear a leak that makes no sound, like a toilet that seeps or a pipe inside a wall.</li>
           <li>Frying food and fans can sound like running water to it, and it has called some ticking clocks a drip.</li>
           <li>It can’t time a tap that drips less than once every 6 seconds.</li>
-          <li>The gallons are an estimate. Drops come in different sizes, and you can measure yours.</li>
-          <li>It has been tested on recordings, not in a real house yet.</li>
+          <li>The gallons are an estimate, since drops come in different sizes. You can measure yours.</li>
+          <li>It’s only been tested on recordings so far, not in a real house.</li>
         </ul>
         <div id="how-results" hidden>
           <h3>The scores, on people it had never heard</h3>

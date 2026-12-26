@@ -10,6 +10,7 @@ import { CountTest } from './counttest.js';
 import { DEFAULT_DROP_ML, gallonsPerYear, dropSizeFrom100, formatGallons, formatPercent } from './gallons.js';
 import { Water } from './water.js';
 import { dialogClosed, dialogOpening } from './edges.js';
+import './double-tap.js';
 import { SPOUT, tipOf } from './spout.js';
 import { Grains } from './grains.js';
 import { openYear } from './year.js';
@@ -82,6 +83,7 @@ const saveSettings = () => write(SETTINGS_KEY, JSON.stringify(settings));
 // ---------- state ----------
 
 const brain = new Brain();
+let loaded = false; // the network has been downloaded
 let mic = null;
 let sample = null; // the recording being played, or null for the microphone
 let latest = null; // the newest answer from the worker; for a recording it runs ahead of the sound
@@ -140,9 +142,12 @@ async function init() {
   setInterval(idleDrip, IDLE_BEAT_MS);
   try {
     const info = await brain.load(new URL('model/', location.href).href);
+    loaded = true;
+    if (mic) render(); // a recording was started before this was ready
     renderResults(info.results);
     fetch(SAMPLES[0].file).catch(() => {}); // so the first button answers at once
   } catch (err) {
+    if (mic) stop();
     setReady(false);
     text('start-status', `Drip can’t start. ${err.message} Check your connection, then reload the page.`);
   }
@@ -195,6 +200,7 @@ async function start(recording = null) {
     mic = null;
     sample = null;
     text('start-status', err?.message ?? String(err));
+    if (recording) $('start-status').scrollIntoView({ block: 'center' }); // it may have been picked far down the page
     setReady(true);
     return;
   }
@@ -229,7 +235,6 @@ async function finishRecording() {
   for (const tick of waiting.splice(0)) take(tick);
   hold();
   text('sure', `The recording ended. ${verdict()}`);
-  renderCredit($('playing'), 'That was', sample);
 }
 
 const REALLY = { drip: 'a drip', running: 'running water', flush: 'a flush', quiet: 'not a leak' };
@@ -254,6 +259,7 @@ function hold() {
   render();
   text('count', (heard?.drips ?? 0).toLocaleString('en-US'));
   text('again', sample ? 'Play it again' : 'Listen again');
+  if (sample) renderCredit($('playing'), 'That was', sample);
   show('again', true);
   show('restart', false);
   for (const id of ['paused', 'phantom']) show(id, false);
@@ -281,6 +287,15 @@ async function stop() {
   $('hear').focus({ preventScroll: true });
   renderTools();
   await Promise.all([old?.stop(), awake.off()]);
+}
+
+// Back to where they came from: the top, or the list further down.
+function goBack() {
+  const place = SAMPLES.indexOf(sample);
+  stop();
+  if (place < 1) return;
+  $('fool-heading').scrollIntoView();
+  $('samples').querySelectorAll('button')[place - 1].focus({ preventScroll: true });
 }
 
 async function playAgain() {
@@ -397,11 +412,16 @@ function draw() {
 
 const NAMES = { drip: 'Drip', running: 'Running water', flush: 'Flush', quiet: 'No leak' };
 
+function waitingFor() {
+  if (!loaded) return 'Still loading. The count will catch up.';
+  return sample ? 'Give it a second' : 'Getting used to the room';
+}
+
 function render() {
   const label = heard?.label ?? null;
   $('label').dataset.label = label ?? '';
   text('label', NAMES[label] ?? 'Listening');
-  text('sure', label ? `${Math.min(99, Math.round(heard.confidence * 100))}% sure` : 'Getting used to the room');
+  text('sure', label ? `${Math.min(99, Math.round(heard.confidence * 100))}% sure` : waitingFor());
 
   const live = heard?.perMinute != null;
   const rate = heard?.perMinute ?? heard?.lastPerMinute ?? null;
@@ -748,7 +768,7 @@ function renderTools() {
 $('hear').addEventListener('click', () => start(SAMPLES[0]));
 $('start').addEventListener('click', () => start());
 $('again').addEventListener('click', playAgain);
-$('stop').addEventListener('click', stop);
+$('stop').addEventListener('click', goBack);
 $('year-open').addEventListener('click', openYearOf);
 $('tag-open').addEventListener('click', openTagOf);
 $('duel').addEventListener('duel-start', () => mic && stop());

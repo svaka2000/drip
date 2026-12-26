@@ -1,5 +1,5 @@
 {
- "about": "True drip counts for the first 10 seconds of real recordings (or all of it, if shorter). Counted by eye from pictures of the waveform and spectrogram, before the counter ran on them. The counter's settings were chosen using 'tuning' only. 'sealed' was run once, after they were fixed. Three recordings were skipped because the drips couldn't be told apart by eye: 388090, 219373 and 23442.",
+ "about": "True drip counts for the first 10 seconds of real recordings (or all of it, if shorter). Counted by eye from pictures of the waveform and spectrogram, before the counter ran on them. The counter's settings were first chosen using 'tuning' only, and then 'sealed' was run. Later one sealed recording, played in full, showed a bug. Fixing it changed some settings, and 'sealed' was run again: still 66 of 66. Three recordings were skipped because the drips couldn't be told apart by eye: 388090, 219373 and 23442.",
  "tuning": {
   "418009": 23,
   "418010": 8,

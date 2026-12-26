@@ -18,7 +18,10 @@ export class Brain {
   }
 
   hear({ type, session, ...data }) {
-    if (type === 'ready') return this.loaded(data.info);
+    if (type === 'ready') {
+      this.failed = null; // from here on, errors are about listening
+      return this.loaded(data.info);
+    }
     if (type === 'error') return this.failed ? this.failed(new Error(data.message)) : this.onError?.(data.message);
     if (type === 'counted' || type === 'finished' || type === 'judged') {
       this.waiting.get(data.id)?.(type === 'judged' ? data.chances : data.drips);
@@ -32,7 +35,6 @@ export class Brain {
   }
 
   start(sampleRate) {
-    this.failed = null;
     this.session += 1;
     this.worker.postMessage({ type: 'start', session: this.session, sampleRate });
   }
