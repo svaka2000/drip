@@ -1,6 +1,6 @@
 # Drip
 
-![Drip: your phone can hear a leak](web/cover.png)
+![Drip: your phone can hear a leak](https://drip-lilac-seven.vercel.app/cover.png)
 
 **Your phone can hear a leak.** Hold it near a dripping tap. Drip names the sound, counts the drips, and works out how many gallons a year you're losing. It's a web page, so there's nothing to install, and no sound leaves your phone.
 
@@ -8,14 +8,18 @@
 
 [Watch the video (2:44)](https://youtu.be/bG2fLxX-vQo). Built for [GenHacks 2026](https://genhacks-open.devpost.com/), Healthcare & Environmental track.
 
-![A year of one leak in 15 seconds: the drips speed up, the water rises, and the network changes its answer from drip to running water](docs/a-year.gif)
+![A year of one leak in 15 seconds: the drips speed up, the water rises, and the network changes its answer from drip to running water](https://drip-lilac-seven.vercel.app/a-year.gif)
 
 ## Four things to try
 
-1. **Hear a year of it.** Press "Hear a leak", wait for five drips, then press "Hear a year of it". The drips you just heard speed up until a whole year has gone by. They turn into a stream, and the network hears it too: it stops saying "drip" and starts saying "running water".
+1. **Hear a year of it.** Press "Hear a leak", wait for five drips, then press "Hear a year of it" and tap the handle. The drips you just heard speed up until a whole year has gone by. They turn into a stream, and the network hears it too: it stops saying "drip" and starts saying "running water".
 2. **Count it yourself.** Tap along with ten seconds of a real leak, then see your taps next to Drip's.
 3. **Write the repair tag.** The tap writes its own repair tag. Each hole is one drip, spaced the way it fell. The code on the tag holds the whole leak, so after the repair anyone can scan it, and Drip listens to the tap again.
 4. **Check my numbers.** [Run the exam](https://drip-lilac-seven.vercel.app/exam): all 1,529 test clips, in your own browser, and you can play every mistake. Or [turn a laptop into a leaking tap](https://drip-lilac-seven.vercel.app/tap) that drips at a secret speed and see if Drip can work out the number.
+
+![Four iPhone screens: the start, nine drips counted at 42 a minute, the year running with the water rising, and the repair tag](https://drip-lilac-seven.vercel.app/on-an-iphone.png)
+
+In Safari, in Apple's iPhone simulator.
 
 ## Why
 
