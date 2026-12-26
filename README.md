@@ -6,7 +6,7 @@ Drip is a web page that listens for water leaks. You hold your phone near a drip
 
 You can try it at https://drip-lilac-seven.vercel.app. You don't need a leak, since the first button plays a real one.
 
-I made it for [GenHacks 2026](https://genhacks-open.devpost.com/) in the Healthcare & Environmental track. There's also [a video (2:44)](https://youtu.be/bG2fLxX-vQo).
+I made it for [GenHacks 2026](https://genhacks-open.devpost.com/) in the Healthcare & Environmental track. There's also [a video (2:55)](https://youtu.be/rYolIEhv6Ug).
 
 ![A year of one leak in 15 seconds. The drips speed up, the water rises, and Drip's answer changes from drip to running water](https://drip-lilac-seven.vercel.app/a-year.gif)
 
