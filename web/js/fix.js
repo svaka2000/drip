@@ -179,7 +179,7 @@ async function begin() {
     ui.tap(null);
     ui.recount();
     ui.foot.replaceChildren(strips(plan, strip, `Now, ${seconds} seconds`), leave());
-    ui.step(3, 'Listening for drips.', 'Leave the tap off and keep quiet. Each drip I hear punches a hole.');
+    ui.step(3, 'Listening for drips.', 'Leave the faucet off and keep quiet. Each drip I hear punches a hole.');
   }
 
   function onTick(tick) {
@@ -191,14 +191,14 @@ async function begin() {
       if (wet) {
         phase = 'off';
         since = lastWet = tick.t;
-        ui.step(2, 'Now turn it off.', 'I can hear the tap. Leave the phone where it is.');
-      } else if (tick.t - since > HEAR_TAP_S) fail('I can’t hear the tap. Hold the phone closer and try again.');
+        ui.step(2, 'Now turn it off.', 'I can hear the faucet. Leave the phone where it is.');
+      } else if (tick.t - since > HEAR_TAP_S) fail('I can’t hear the faucet. Hold the phone closer and try again.');
     } else if (phase === 'off') {
       if (wet) {
         lastWet = tick.t;
         ui.count(null);
         const long = tick.t - since > 30;
-        ui.step(2, 'Now turn it off.', long ? 'I still hear running water. Turn the tap all the way off, or wait for the toilet to fill.' : 'I can hear the tap. Leave the phone where it is.');
+        ui.step(2, 'Now turn it off.', long ? 'I still hear running water. Turn the faucet all the way off, or wait for the toilet to fill.' : 'I can hear the faucet. Leave the phone where it is.');
       } else {
         const left = LET_DRAIN_S - (tick.t - lastWet);
         if (left <= 0) return listen(tick.t);
@@ -223,7 +223,7 @@ async function begin() {
   let classes = [];
   const chanceOfDrip = (tick) => tick.probs[classes.indexOf('drip')];
   awake.on();
-  ui.step(0, 'Getting ready.', 'Hold the phone near the tap. Say yes if it asks to use the microphone.');
+  ui.step(0, 'Getting ready.', 'Hold the phone near the faucet. Say yes if it asks to use the microphone.');
   ui.foot.replaceChildren(leave());
   try {
     // The microphone first: phones only allow it straight after a tap.
@@ -235,7 +235,7 @@ async function begin() {
     brain.onError = () => fail('Drip stopped working.', 'Reload the page and try again.');
     brain.start(mic.sampleRate);
     phase = 'tap';
-    ui.step(1, 'Turn the tap on for 5 seconds.', 'This shows that the phone is close enough and the microphone works.');
+    ui.step(1, 'Turn the faucet on for 5 seconds.', 'This shows that the phone is close enough and the microphone works.');
   } catch (err) {
     fail('Drip can’t listen yet.', err?.code === 'nomic' ? 'No microphone was found. Open this tag on a phone, or plug a microphone in.' : err?.code ? err.message : 'The listening part didn’t load. Check your connection and try again.');
   }
@@ -327,7 +327,7 @@ const ANSWERS = {
   handle: () => [p('Turn off the water under the sink first. It is usually an O-ring or the packing nut under the handle.')],
   toilet: () => [p('Put a few drops of food coloring in the tank and wait 10 minutes without flushing. Color in the bowl means it leaks. A worn flapper is the usual cause.'), ...toiletTimer()],
   rent() {
-    const text = `Hi, there is a dripping tap${leak.place ? `: ${leak.place}` : ''}. A phone counted about ${sayRate(leak.perMinute)} drips a minute, which is roughly ${gallonsOf(leak)} gallons of water a year. Could you please repair it?`;
+    const text = `Hi, there is a dripping faucet${leak.place ? `: ${leak.place}` : ''}. A phone counted about ${sayRate(leak.perMinute)} drips a minute, which is roughly ${gallonsOf(leak)} gallons of water a year. Could you please repair it?`;
     const said = el('p', { role: 'status' });
     return [
       p('Send this to whoever looks after the building. Put it in writing so you have a record.'),

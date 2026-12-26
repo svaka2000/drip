@@ -25,7 +25,7 @@ const PUNCH_ALL_S = 3.2; // the whole rhythm, sped up to at most this
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export const sayRate = (perMinute) => (perMinute < 3 ? Number(perMinute.toFixed(1)) : Math.round(perMinute)).toString();
-export const placeOr = (leak, otherwise = 'A dripping tap') => leak.place || otherwise;
+export const placeOr = (leak, otherwise = 'A dripping faucet') => leak.place || otherwise;
 export const gallonsOf = (leak) => formatGallons(gallonsPerYear(leak.perMinute, leak.dropMl));
 const day = (at) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const hour = (at) => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ');
@@ -428,8 +428,8 @@ export async function openTag({ onClose, ...heard }) {
     <div class="tag-stage"></div>
     <form class="tag-panel" method="dialog">
       <h2>Here’s your repair tag.</h2>
-      <p class="tag-lede">Print it and tie it to the tap, or send it to whoever fixes it. Scan the code on it with a phone to see this tag and check the tap again.</p>
-      <label for="tag-place">Where is this tap?</label>
+      <p class="tag-lede">Print it and tie it to the faucet, or send it to whoever fixes it. Scan the code on it with a phone to see this tag and check the faucet again.</p>
+      <label for="tag-place">Where is this faucet?</label>
       <input id="tag-place" type="text" maxlength="60" placeholder="Kitchen sink" autocomplete="off" enterkeyhint="done" />
       <div class="tag-actions">
         <button class="btn" type="button" data-do="print">Print the tag</button>

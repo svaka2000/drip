@@ -441,7 +441,7 @@ function showPhantom(event) {
       : `in the ${formatDuration(PHANTOM_LOOKBACK_MS)} before it`;
   text(
     'phantom-text',
-    `It has run for 10 seconds, and Drip heard no flush ${since}. If no tap is on, a toilet may be refilling on its own.`,
+    `It has run for 10 seconds, and Drip heard no flush ${since}. If no faucet is on, a toilet may be refilling on its own.`,
   );
   show('phantom', true);
   if (!night) $('phantom').scrollIntoView({ block: 'nearest' });
@@ -497,7 +497,7 @@ function renderResults(results) {
   const rows = [
     ['Names the sound', pct(results.accuracy)],
     ['Finds the drip in a dripping recording', pct(results.recall.drip)],
-    ['Finds the running tap', pct(results.recall.running)],
+    ['Finds the running water', pct(results.recall.running)],
     ['Finds the flush', pct(results.recall.flush)],
     ['Says no leak when there isn’t one', pct(results.recall.quiet)],
     results.counts && [`Drips counted in the first 10 seconds of ${results.counts.recordings} recordings`, `${results.counts.counted} of ${results.counts.true}`],

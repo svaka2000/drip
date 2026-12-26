@@ -195,7 +195,7 @@ function open() {
   const [top, number, unit] = $('truth').children;
   const isClock = round.kind === 'clock';
   $('truth').classList.toggle('words', isClock);
-  top.textContent = isClock ? 'It was only' : 'The truth';
+  top.textContent = isClock ? 'It was only' : 'It was really';
   number.textContent = isClock ? 'a clock' : round.speed;
   unit.textContent = isClock ? 'ticking' : 'drips a minute';
   $('truth').hidden = false;
@@ -208,17 +208,17 @@ function open() {
 
 function verdict() {
   const { kind, speed } = round;
-  if (!ears) return kind === 'clock' ? 'It was a ticking clock. Your phone should say it isn’t a leak.' : `The truth was ${speed} drips a minute. What does your phone say?`;
+  if (!ears) return kind === 'clock' ? 'It was a ticking clock. Your phone should say it isn’t a leak.' : `It was really ${speed} drips a minute. What does your phone say?`;
   const said = ears.said;
   if (kind === 'clock') {
     if (!said?.label) return 'It was a ticking clock. Drip hadn’t answered yet.';
     if (said.drips) return `Drip counted ${said.drips} ${said.drips === 1 ? 'drip' : 'drips'}. It was wrong: that was a clock.`;
     return said.label === 'quiet' ? 'Drip said it isn’t a leak. It was a ticking clock.' : `Drip said “${NAMES[said.label].toLowerCase()}”. It was wrong: that was a clock.`;
   }
-  if (!said?.lastPerMinute) return `The truth was ${speed}. Drip didn’t have a speed yet. Next time, wait about 15 seconds.`;
+  if (!said?.lastPerMinute) return `It was really ${speed}. Drip didn’t have a speed yet. Next time, wait about 15 seconds.`;
   const heard = said.lastPerMinute.toFixed(1);
   const off = Math.abs(heard - speed).toFixed(1);
-  return `Drip said ${heard}. The truth was ${speed}.${off === '0.0' ? '' : ` It was off by ${off}.`}`;
+  return `Drip said ${heard}. It was really ${speed}.${off === '0.0' ? '' : ` That’s off by ${off}.`}`;
 }
 
 function render() {

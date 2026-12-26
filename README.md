@@ -2,7 +2,7 @@
 
 ![Drip: your phone can hear a leak](https://drip-lilac-seven.vercel.app/cover.png)
 
-Drip is a web page that listens for water leaks. You hold your phone near a dripping tap and it tells you what it's hearing, counts the drips and figures out about how many gallons you're losing in a year. There's nothing to install and no sound leaves your phone.
+Drip is a web page that listens for water leaks. You hold your phone near a dripping faucet and it tells you what it's hearing, counts the drips and figures out about how many gallons you're losing in a year. There's nothing to install and no sound leaves your phone.
 
 You can try it at https://drip-lilac-seven.vercel.app. You don't need a leak, since the first button plays a real one.
 
@@ -14,9 +14,9 @@ I made it for [GenHacks 2026](https://genhacks-open.devpost.com/) in the Healthc
 
 1. Press "Hear a leak", wait for five drips, then press "Hear a year of it" and tap the handle. It takes the drips you just heard and speeds them up until a whole year has gone by. They turn into a stream, and the network stops saying "drip" and starts saying "running water".
 2. Tap along with 10 seconds of a real leak and see if you get the same count as Drip.
-3. Write the repair tag. Each hole in it is one drip, and the holes are spaced the same way the drips were. The QR code on the tag holds the whole leak, so after the repair anyone can scan it and Drip listens to that tap again.
+3. Write the repair tag. Each hole in it is one drip, and the holes are spaced the same way the drips were. The QR code on the tag holds the whole leak, so after the repair anyone can scan it and Drip listens to that faucet again.
 4. [Run the whole test](https://drip-lilac-seven.vercel.app/exam). It's all 1,529 test clips in your own browser, and you can play every one it got wrong.
-5. [Turn your laptop into a leaking tap](https://drip-lilac-seven.vercel.app/tap) that drips at a secret speed and see if Drip can figure it out.
+5. [Turn your laptop into a leaky faucet](https://drip-lilac-seven.vercel.app/tap) that drips at a secret speed and see if Drip can figure it out.
 
 ![Four iPhone screens: the start, nine drips counted at 42 a minute, the year running with the water rising, and the repair tag](https://drip-lilac-seven.vercel.app/on-an-iphone.png)
 
@@ -24,7 +24,7 @@ These are from Safari in Apple's iPhone simulator.
 
 ## Why
 
-[The EPA says](https://www.epa.gov/watersense/fix-leak-week) leaks in US homes can waste almost 1 trillion gallons of water a year, and that dripping faucets and worn toilet flappers are common causes. Somebody has to notice a leak before anyone can fix it, and some people can't hear one. [More than half of Americans 75 and older](https://www.nidcd.nih.gov/health/statistics/quick-statistics-hearing) have disabling hearing loss.
+[The EPA says](https://www.epa.gov/watersense/fix-leak-week) leaks in US homes can waste almost 1 trillion gallons of water a year, and that dripping faucets and worn toilet flappers are common causes. Some people can't hear a leak though. [More than half of Americans 75 and older](https://www.nidcd.nih.gov/health/statistics/quick-statistics-hearing) have disabling hearing loss.
 
 So Drip shows you every drip it hears. A drop falls on the screen and a big number counts them. Nobody who's deaf or hard of hearing has tried it yet.
 
@@ -37,7 +37,7 @@ microphone ──► 2 seconds of sound ──► neural network ──► "drip
 
 The network is the part that names the sound. It started as a small network called [EfficientAT](https://github.com/fschmid56/EfficientAT) that already knew everyday sounds, since it was trained on a huge set of clips called AudioSet. It got a new last layer with four answers, and then more training on 1,572 real recordings from 859 people. During training every recording gets changed to sound more like what a phone would hear, so it can be quieter, echoey, over a fan or through a cheap microphone.
 
-Counting the drips was the hard part. Drips bounce, so one drip can make a tick, a hit and a splash. The first version passed all its tests on made-up drips, and then it counted 121 drips in real recordings that only had 66. What fixed it is that a leaking tap keeps time, kind of like a slow clock. Drip splits the sound into 24 bands of pitch and slides it over itself to find the shortest gap where it matches well. That gap is the beat. It counts one drip for each beat, so the splashes in between don't get counted. The code for that is in [`web/js/rhythm.js`](web/js/rhythm.js).
+Counting the drips was the hard part. Drips bounce, so one drip can make a tick, a hit and a splash. The first version passed all its tests on made-up drips, and then it counted 121 drips in real recordings that only had 66. What fixed it is that a leaky faucet keeps time, kind of like a slow clock. Drip splits the sound into 24 bands of pitch and slides it over itself to find the shortest gap where it matches well. That gap is the beat. It counts one drip for each beat, so the splashes in between don't get counted. The code for that is in [`web/js/rhythm.js`](web/js/rhythm.js).
 
 ## How well it works
 
@@ -45,16 +45,16 @@ Everything here was tested on recordings from people Drip had never heard before
 
 | | |
 |---|---:|
-| Names the sound correctly (1,529 clips from 465 people; always guessing "no leak" would get 60%) | **93%** (95% range 91% to 94%) |
+| Names the sound correctly (1,529 clips from 465 people, and always guessing "no leak" would get 60%) | **93%** (95% range 91% to 94%) |
 | The same exam in a browser, on compressed copies you can run yourself | 1,415 of 1,529 (92.5%), in Chromium and in WebKit, the engine Safari uses |
 | Gets drip / running water / flush / no-leak clips right | 87% / 91% / 87% / 95% |
 | Counts drips (the counter alone, first 10 seconds of 9 recordings) | **66 of 66** |
 | The first version, given the same training recordings and the same test | 79%, and 121 drips counted instead of 66 |
-| Works out the leaking laptop's secret speed within 30 seconds (simulated speaker and room, not a real phone) | 24 of 24 with quiet noise, 17 of 24 with louder noise. Every miss was "no answer yet", never a wrong speed |
+| Figures out the leaking laptop's secret speed within 30 seconds (simulated speaker and room, not a real phone) | 24 of 24 with quiet noise, 17 of 24 with louder noise. In the other 7 it had no answer yet |
 
 The full tables are in [`docs/test-report.md`](docs/test-report.md) and [`docs/tap-test.md`](docs/tap-test.md).
 
-The real drip counts were read off pictures of the sound before the counter ran, and they're in [`data/drip-counts.json`](data/drip-counts.json). They use the first 10 seconds of each recording. Later one of the nine got played for its full 28 seconds, and the counter got lost when the tap slowed down. That's fixed now, so that recording isn't a surprise to it anymore. It still gets 66 of 66 on all nine. With the whole app running, network included, it gets 65.
+The real drip counts were read off pictures of the sound before the counter ran, and they're in [`data/drip-counts.json`](data/drip-counts.json). They use the first 10 seconds of each recording. Later one of the nine got played for its full 28 seconds, and the counter got lost when the faucet slowed down. That's fixed now, so that recording isn't a fair test anymore. It still gets 66 of 66 on all nine. With the whole app running, network included, it gets 65.
 
 The recordings you can play on the main page are also from the test half, but they're clear ones, so the exam is the harder test.
 

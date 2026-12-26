@@ -263,7 +263,7 @@ export function openYear({ grains, sampleRate, perMinute, dropMl, water, judge, 
     auto = false;
     const h2 = $('.year-end h2');
     h2.textContent = `${shown} gallon${shown === '1' ? '' : 's'} a year.`;
-    put('.year-open', `That is a standard bathroom tap wide open for ${tapWords(yearly)}.`);
+    put('.year-open', `That’s a bathroom faucet wide open for ${tapWords(yearly)}.`);
     put('.year-verdict', verdictWords(heard));
     $('.year-end').hidden = false;
     el.classList.add('is-over');

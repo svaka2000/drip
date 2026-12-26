@@ -249,7 +249,7 @@ export function mountDuel(el) {
     $('all').textContent = first;
     $('red').textContent = `${splashes} are splashes`;
     $('drip').textContent = duel.drips.length;
-    $('why').innerHTML = `<b>Drips bounce. My first version counted the splashes too: ${duel.total.first} drips where there were ${duel.total.really}.</b> That is the total for the first ten seconds of ${duel.total.recordings} recordings I kept for testing. In this one it counted ${first}, and there are ${duel.really}. Drip now listens for the steady beat, and the splashes fall between the beats.`;
+    $('why').innerHTML = `<b>Drips bounce. My first version counted the splashes too, so it got ${duel.total.first} instead of ${duel.total.really}.</b> That’s the total for the first ten seconds of ${duel.total.recordings} recordings I kept for testing. In this one it counted ${first}, and there are ${duel.really}. Now Drip finds the beat first, so it doesn’t count the splashes in between.`;
     $('credit').innerHTML = `Recorded by ${duel.recording.by} on <a href="https://freesound.org/s/${duel.recording.freesound}/">Freesound</a>. The ${duel.really} drips were counted by eye, from a picture of the sound, before Drip’s counter ran on it. Taller bars are louder, and the low hum is left out.`;
     canvases[0].setAttribute('aria-label', `The ten seconds of sound, drawn as bars. ${duel.drips.length} tall spikes, one for each drip, and ${splashes} small splashes between them.`);
     shown = performance.now();
