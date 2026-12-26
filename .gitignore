@@ -6,3 +6,6 @@ node_modules/
 __pycache__/
 train/out/FAKE-*
 FAKE-*
+sounds/
+.efficientat/
+.venv-net/
