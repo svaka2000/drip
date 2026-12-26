@@ -1,0 +1,122 @@
+/* The leaking laptop. The iron cover is the page: everything else stays quiet. */
+
+body { padding-bottom: 13vh; }
+main { --meter: min(84vw, 25rem); max-width: 90rem; margin: 0 auto; padding: 1.25rem var(--edge) 2rem; overflow-x: clip; }
+.narrow-only { display: revert; }
+.wide-only { display: none; }
+
+.home { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 800; }
+h1 { font-size: clamp(2.5rem, 11vw, 4.1rem); margin-top: 0.25rem; }
+.lead { margin-top: 0.9rem; font-size: 1.1875rem; line-height: 1.35; }
+.note { margin-top: 0.75rem; color: var(--soft); }
+.note b { color: var(--ink); overflow-wrap: anywhere; }
+
+.floor { display: grid; gap: 2rem; margin-top: 1.75rem; }
+.middle { display: contents; }
+.meter, .controls, .valve { justify-self: center; }
+.meter { order: 1; }
+.side { order: 2; }
+.controls { order: 3; }
+.valve { order: 4; }
+.steps { order: 5; }
+
+/* ---------- the meter pit ---------- */
+
+.meter, .valve, .reading { scroll-margin-block: 1rem 14vh; }
+.meter { position: relative; z-index: 5; width: var(--meter); aspect-ratio: 1; container-type: inline-size; }
+.pit { position: absolute; inset: 0; border-radius: 50%; background: var(--water); border: calc(var(--meter) * 0.03) solid #0b1012; display: grid; place-items: center; }
+.pit::before { content: ''; position: absolute; inset: 4%; border: calc(var(--meter) * 0.011) solid #fff; border-radius: 50%; }
+.truth { color: #fff; text-align: center; font-weight: 800; line-height: 1.1; font-size: 6.4cqw; }
+.truth > span { display: block; }
+.truth-number { font-size: 41cqw; font-weight: 900; line-height: 0.86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; padding-top: 0.08em; }
+.truth.words .truth-number { font-size: 21cqw; line-height: 0.95; letter-spacing: -0.04em; padding-block: 0.12em 0.02em; }
+
+.cover {
+  appearance: none; position: absolute; inset: 2.7%; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer;
+  transform-origin: 2.6% 50%; touch-action: manipulation; font: inherit; will-change: transform;
+}
+.cover svg { width: 100%; height: 100%; }
+.cover-do {
+  position: absolute; left: 50%; top: 68.5%; transform: translate(-50%, -50%); white-space: nowrap;
+  background: var(--water); color: #fff; font-weight: 800; font-size: 5.4cqw; line-height: 1; letter-spacing: -0.01em;
+  padding: 0.8em 1.05em 0.62em; border-radius: 3px;
+}
+.cover:hover .cover-do { background: var(--water-deep); }
+.cover:active .cover-do { transform: translate(-50%, calc(-50% + 2px)); }
+.cover.open { cursor: default; }
+.cover.open .cover-do { visibility: hidden; }
+
+/* ---------- controls ---------- */
+
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; max-width: 30rem; }
+.controls .btn { padding-inline: 0.5rem; }
+.controls .btn.now, .controls .btn[aria-expanded='true'] { background: var(--water); color: #fff; }
+.controls .btn.now:hover { background: var(--water-deep); }
+
+.valve { width: 100%; max-width: 30rem; }
+.valve label { font-weight: 700; }
+.valve output { display: block; font-weight: 900; font-size: 1.75rem; letter-spacing: -0.02em; }
+.pipe { --at: 0; position: relative; height: 4rem; margin: 0.5rem 0; }
+.pipe::before { content: ''; position: absolute; inset: 1.4rem 0; background: var(--iron); border-radius: 2px; }
+.pipe input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: grab; }
+.pipe input:active { cursor: grabbing; }
+.pipe input::-webkit-slider-runnable-track { height: 4rem; background: none; }
+.pipe input::-webkit-slider-thumb { appearance: none; width: 4rem; height: 4rem; border: 0; background: none; }
+.pipe input::-moz-range-thumb { width: 4rem; height: 4rem; border: 0; background: none; }
+.wheel-handle { position: absolute; top: 0; left: calc((100% - 4rem) * var(--at)); width: 4rem; height: 4rem; transform: rotate(calc(var(--at) * 720deg)); }
+
+/* ---------- the way to listen ---------- */
+
+.scan p { margin-top: 0.75rem; }
+.scan b { overflow-wrap: anywhere; }
+.scan .btn { width: 100%; margin-top: 1rem; }
+#qr { position: relative; z-index: 41; width: 100%; max-width: 19rem; }
+.qr { width: 100%; height: auto; }
+
+.reading h2 { font-size: 1.75rem; letter-spacing: -0.025em; }
+.reading .plate { margin-top: 0.9rem; font-size: 1.75rem; }
+.said { margin-top: 1.1rem; font-weight: 700; }
+.rate { font-size: min(26vw, 7.25rem); font-weight: 900; line-height: 0.86; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; padding-top: 0.08em; }
+.count { display: flex; align-items: center; gap: 0.8rem; margin-top: 1.1rem; font-weight: 700; }
+.count .wheels { font-size: 2rem; }
+.status:empty { display: none; }
+.status { margin-top: 1.1rem; font-weight: 800; font-size: 1.1875rem; line-height: 1.3; min-height: 2.6em; }
+.skips { margin-top: 0.9rem; color: var(--soft); }
+.reading .btn { margin-top: 1rem; }
+
+.steps { display: grid; gap: 1.1rem; }
+.steps li { display: grid; grid-template-columns: 2.4rem 1fr; align-items: start; }
+.steps b { font-size: 3rem; font-weight: 900; line-height: 0.9; color: var(--water); }
+.steps p { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; }
+
+.verdict { max-width: none; font-weight: 900; font-size: clamp(1.75rem, 7.6vw, 2.25rem); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+.verdict:empty { display: none; }
+.verdict:not(:empty) ~ .reading h2 { display: none; }
+.trouble { color: var(--red); font-weight: 800; }
+.trouble:not(:empty) { margin-top: 1rem; }
+.fine { margin-top: 2rem; color: var(--soft); }
+.fine p { max-width: 46em; }
+
+@media (min-width: 700px) {
+  .narrow-only { display: none; }
+  .wide-only { display: revert; }
+  main { --meter: min(52vw, 31rem); }
+  .middle { display: grid; order: 1; justify-items: center; align-content: start; gap: 1.5rem; }
+  .side { order: 2; }
+  .floor { grid-template-columns: 1fr 15rem; }
+  .steps { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1100px) {
+  main { --meter: clamp(21rem, min(37vw, 100svh - 25rem), 34rem); padding-top: 0.9rem; }
+  h1 { font-size: clamp(3.2rem, 5.1vw, 4.9rem); }
+  .lead { max-width: none; margin-top: 0.6rem; }
+  .floor { grid-template-columns: minmax(0, 1fr) var(--meter) minmax(0, 1fr); gap: clamp(2rem, 4.5vw, 5rem); margin-top: 1.5rem; }
+  .steps { order: 0; grid-column: auto; grid-template-columns: 1fr; align-content: center; gap: 1.75rem; height: var(--meter); }
+  .steps p { font-size: 1.3125rem; }
+  .steps li { grid-template-columns: 3rem 1fr; }
+  .steps b { font-size: 3.75rem; }
+  .side { max-width: 21rem; }
+  .verdict { font-size: 2rem; }
+  .floor.open .steps { visibility: hidden; transition: visibility 0s 0.45s; }
+}

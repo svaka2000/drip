@@ -36,6 +36,11 @@ const jobs = {
   reset() {
     detector?.book.reset(detector.now ?? 0);
   },
+  // One answer for one piece of sound: 2 seconds at 32,000 samples a second.
+  async judge({ id, samples }) {
+    const chances = await network.classify(samples);
+    say('judged', { id, chances: Object.fromEntries(network.info.classes.map((c, i) => [c, chances[i]])) });
+  },
   count({ id, from, to }) {
     say('counted', { id, drips: detector?.book.countBetween(from, to) ?? 0 });
   },

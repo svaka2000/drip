@@ -20,8 +20,8 @@ export class Brain {
   hear({ type, session, ...data }) {
     if (type === 'ready') return this.loaded(data.info);
     if (type === 'error') return this.failed ? this.failed(new Error(data.message)) : this.onError?.(data.message);
-    if (type === 'counted' || type === 'finished') {
-      this.waiting.get(data.id)?.(data.drips);
+    if (type === 'counted' || type === 'finished' || type === 'judged') {
+      this.waiting.get(data.id)?.(type === 'judged' ? data.chances : data.drips);
       this.waiting.delete(data.id);
       return undefined;
     }
@@ -60,6 +60,16 @@ export class Brain {
     return new Promise((resolve) => {
       this.waiting.set(id, resolve);
       this.worker.postMessage({ type: 'count', id, from, to });
+    });
+  }
+
+  // What does this sound like? 2 seconds at 32,000 samples a second in,
+  // { drip, running, flush, quiet } out. The numbers add up to 1.
+  judge(samples) {
+    const id = Math.random();
+    return new Promise((resolve) => {
+      this.waiting.set(id, resolve);
+      this.worker.postMessage({ type: 'judge', id, samples });
     });
   }
 

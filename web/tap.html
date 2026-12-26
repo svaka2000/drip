@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The leaking laptop: a blind test for Drip</title>
+    <meta name="description" content="Your laptop drips at a secret speed. See if Drip can work out the speed by listening." />
+    <meta name="theme-color" content="#f1f5f4" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/tap.css" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <a class="home" href="index.html">Back to Drip</a>
+        <h1>Turn this <span class="wide-only">laptop</span><span class="narrow-only">screen</span> into a leaking tap.</h1>
+        <p class="lead">It drips at a speed nobody can see. Can Drip work it out just by listening? The drips are real ones, cut from a recording.</p>
+        <p class="narrow-only note">This works best with two screens. Open <b class="tap-address"></b> on a laptop and listen with this phone. You can also try it right here.</p>
+      </header>
+
+      <div class="floor">
+        <ol class="steps">
+          <li><b>1</b><p>Press start and set the volume to about 70%.</p></li>
+          <li><b>2</b><p><span class="wide-only">Scan the code with your phone</span><span class="narrow-only">Open Drip on another phone</span> and tap “Use my microphone”.</p></li>
+          <li><b>3</b><p>Hold it close to the <span class="wide-only">laptop</span><span class="narrow-only">speaker</span>, wait 30 seconds, then open the cover.</p></li>
+        </ol>
+
+        <div class="middle">
+          <div class="meter" id="meter">
+            <div class="pit">
+              <p id="truth" class="truth" hidden><span class="truth-top"></span><span class="truth-number"></span><span class="truth-unit"></span></p>
+            </div>
+            <button id="cover" class="cover" type="button">
+              <span class="cover-do" id="cover-do">Start leaking</span>
+            </button>
+          </div>
+          <div id="controls" class="controls" hidden>
+            <button id="again" class="btn btn--small btn--line" type="button">New secret speed</button>
+            <button id="stop" class="btn btn--small btn--line" type="button">Stop the sound</button>
+            <button id="own" class="btn btn--small btn--line" type="button" aria-expanded="false" aria-controls="valve">Set the speed yourself</button>
+            <button id="clock" class="btn btn--small btn--line" type="button">Switch to a ticking clock</button>
+          </div>
+          <div id="valve" class="valve" hidden>
+            <label for="speed">Turn the valve. Don’t tell whoever holds the phone.</label>
+            <div class="pipe" id="pipe">
+              <svg class="wheel-handle" viewBox="0 0 60 60" aria-hidden="true">
+                <circle cx="30" cy="30" r="24" fill="#f1f5f4" stroke="#0b4da2" stroke-width="8" />
+                <path d="M30 6v48M9.2 18l41.6 24M9.2 42l41.6-24" stroke="#0b4da2" stroke-width="6" />
+                <circle cx="30" cy="30" r="8" fill="#0b4da2" />
+              </svg>
+              <input id="speed" type="range" step="1" />
+            </div>
+            <output id="speed-out" for="speed"></output>
+          </div>
+        </div>
+
+        <div class="side">
+          <p id="verdict" class="verdict" role="status"></p>
+          <div id="scan" class="scan">
+            <div id="code" class="wide-only">
+              <div id="qr"></div>
+              <p>Scan this to open Drip, or go to <b class="address"></b></p>
+            </div>
+            <button id="direct" class="btn btn--line" type="button"><span class="wide-only">No phone here?</span><span class="narrow-only">Let Drip listen right here</span></button>
+          </div>
+          <section id="reading" class="reading" aria-labelledby="reading-title" hidden>
+            <h2 id="reading-title">What Drip hears</h2>
+            <p id="label" class="plate">Listening</p>
+            <div class="said">
+              <p id="rate" class="rate">–</p>
+              <p>drips a minute</p>
+            </div>
+            <div class="count">
+              <div id="count"></div>
+              <p>drips counted</p>
+            </div>
+            <p id="status" class="status" role="status"></p>
+            <p class="skips">This skips the air between speaker and phone. Drip gets the same sound straight from the page, even with the volume off.</p>
+            <button id="phone" class="btn btn--small btn--line wide-only" type="button">Use a phone instead</button>
+          </section>
+        </div>
+      </div>
+      <p id="trouble" class="trouble" role="alert"></p>
+      <footer class="fine">
+        <p>Not measured through the air on a real phone yet. I simulated a small room on a computer instead. After 30 seconds, Drip was within 1 drip a minute in all 24 rounds with quiet background noise, and in 18 of 24 with louder noise. In the other 6 it had no answer yet.</p>
+      </footer>
+    </main>
+    <script type="module" src="js/tap.js"></script>
+  </body>
+</html>

@@ -8,6 +8,12 @@ import { Strip } from './strip.js';
 import { StayAwake } from './wakelock.js';
 import { CountTest } from './counttest.js';
 import { DEFAULT_DROP_ML, gallonsPerYear, dropSizeFrom100, formatGallons, formatPercent } from './gallons.js';
+import { Water } from './water.js';
+import { SPOUT, tipOf } from './spout.js';
+import { Grains } from './grains.js';
+import { openYear } from './year.js';
+import { openTag } from './tag.js';
+import { mountDuel } from './duel.js';
 import {
   EventLog,
   PHANTOM_LOOKBACK_MS,
@@ -25,7 +31,11 @@ const NIGHTS_KEY = 'drip.nights.v1';
 
 const SAVE_EVERY_MS = 30_000;
 const EVENTS_SHOWN = 20;
-const DRAW_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 33;
+const MIC_DELAY_S = 1.8; // live drips are drawn this late, because Drip answers once a second
+const IDLE_BEAT_MS = 1418; // the empty page drips as fast as the saucer recording
+const RECENT_S = 14; // how far back the worker's list of recent drips goes
+const ENOUGH_DRIPS = 5; // before offering the replay and the tag
+const LEVEL = { opening: 0.13, live: 0.15, below: 0.07 };
 
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => ($(id).hidden = !visible);
@@ -73,15 +83,47 @@ const saveSettings = () => write(SETTINGS_KEY, JSON.stringify(settings));
 const brain = new Brain();
 let mic = null;
 let sample = null; // the recording being played, or null for the microphone
-let heard = null; // the latest answer from the worker
+let latest = null; // the newest answer from the worker; for a recording it runs ahead of the sound
+let heard = null; // the answer on screen
+let waiting = []; // answers for moments that haven't been played yet
+let falling = -Infinity; // the last drip given a falling drop
+let grains = null; // the last seconds of sound, for the replay
+let drips = []; // when each drip fell, for the replay and the tag
+let heardFrom = null; // when this session started listening
+let said = {}; // how many seconds each name has been on screen
+let finished = null; // a promise for the last answer about a recording
 let log = null; // events for this listening session, or for the night
 let night = null; // { savedAt } while night mode is on
 let check = null; // the 60-second check, while it runs
 let clockNow = null; // seconds on the audio clock
 let drawing = false;
+let covered = false; // the replay or the tag is open
+let duel = null;
 
 const strip = new Strip($('strip'));
 const awake = new StayAwake({ navigator, document, onChange: renderAwake });
+$('spout').innerHTML = SPOUT;
+const water = new Water();
+
+// ---------- the water ----------
+
+const tip = () => tipOf($('spout').firstElementChild);
+
+let sceneInView = true;
+function setLevel() {
+  if (covered) return;
+  water.rough = 1;
+  water.target = !sceneInView ? LEVEL.below : $('live').hidden ? LEVEL.opening : LEVEL.live;
+}
+new IntersectionObserver(([e]) => {
+  sceneInView = e.isIntersecting;
+  setLevel();
+}, { rootMargin: '-40% 0px 0px 0px' }).observe($('scene'));
+
+function idleDrip() {
+  if (mic || covered || !sceneInView || document.hidden || !$('live').hidden) return;
+  water.drop({ ...tip(), at: performance.now() + 1000 });
+}
 
 // ---------- start and stop ----------
 
@@ -90,79 +132,134 @@ async function init() {
   renderSize();
   renderChecks();
   renderNights();
+  duel = mountDuel($('duel'));
   $('phantom-toggle').checked = settings.phantomAlert;
+  water.start();
+  setLevel();
+  setInterval(idleDrip, IDLE_BEAT_MS);
   try {
     const info = await brain.load(new URL('model/', location.href).href);
     renderResults(info.results);
+    fetch(SAMPLES[0].file).catch(() => {}); // so the first button answers at once
   } catch (err) {
-    text('start', 'Drip can’t start');
-    text('start-status', `${err.message} Check your connection, then reload the page.`);
-    return;
+    setReady(false);
+    text('start-status', `Drip can’t start. ${err.message} Check your connection, then reload the page.`);
   }
-  text('start', 'Start listening');
-  setReady(true);
 }
 
 function setReady(ready) {
-  $('start').disabled = !ready;
-  for (const b of $('samples').querySelectorAll('button')) b.disabled = !ready;
+  for (const b of [$('hear'), $('start'), ...$('samples').querySelectorAll('button')]) b.disabled = !ready;
 }
 
 async function start(recording = null) {
+  duel?.stop();
   setReady(false);
   text('start-status', recording ? '' : 'Asking for the microphone…');
   const next = new Mic({
     onLevel: (rms, clock) => {
-      clockNow = clock;
       strip.level(clock, rms);
+      if (recording) return;
+      clockNow = clock;
       if (check) checkTick();
     },
-    onSamples: (samples, clock) => brain.sound(samples, clock),
+    onSamples: (samples, clock) => {
+      // After 30 seconds with no drip, keep the old ones for the replay.
+      if (!drips.length || clock - drips.at(-1) < 30) grains?.push(samples, clock);
+      brain.sound(samples, clock);
+    },
     onPause: (paused) => show('paused', paused && Boolean(mic)),
+    onFed: () => (finished = brain.finish()),
     onEnd: finishRecording,
   });
+  latest = null;
   heard = null;
+  waiting = [];
+  drips = [];
+  heardFrom = null;
+  said = {};
+  falling = -Infinity;
   clockNow = null;
+  finished = null;
   strip.clear();
+  mic = next;
+  sample = recording;
   try {
     const starting = next.start({ recording: recording?.file });
+    grains = new Grains(next.sampleRate);
     brain.start(next.sampleRate); // before any sound arrives
     await starting;
   } catch (err) {
+    if (mic !== next) return; // something else has started since
     brain.stop();
+    mic = null;
+    sample = null;
     text('start-status', err?.message ?? String(err));
     setReady(true);
     return;
   }
-  mic = next;
-  sample = recording;
+  if (mic !== next) return;
+  setReady(true); // so another recording can be picked while this one plays
   log = newLog();
   text('start-status', '');
   show('opening', false);
   show('live', true);
+  show('next', false);
   show('again', false);
   show('restart', !sample);
-  text('stop', sample ? 'Back' : 'Stop listening');
+  text('stop', sample ? 'Back' : 'Stop');
   show('playing', Boolean(sample));
   if (sample) renderCredit($('playing'), 'Playing', sample);
   renderTools();
   render();
+  setLevel();
   awake.on();
   drawing = true;
   requestAnimationFrame(draw);
   scrollTo({ top: 0 });
+  $('live-heading').tabIndex = -1; // the button that was pressed is gone, so the focus needs a new home
+  $('live-heading').focus({ preventScroll: true });
 }
 
 // A recording ran out: keep the answer on screen.
 async function finishRecording() {
   const playing = mic;
-  await brain.finish();
+  await finished;
   if (mic !== playing) return; // they've already gone back
+  for (const tick of waiting.splice(0)) take(tick);
+  hold();
+  text('sure', `That was the whole recording. ${verdict()}`);
+  renderCredit($('playing'), 'That was', sample);
+}
+
+const REALLY = { drip: 'a drip', running: 'running water', flush: 'a flush', quiet: 'not a leak' };
+
+// Right means the true name was on screen longest. A toilet is a flush and then
+// a tank filling up, so there the flush only has to be named.
+function verdict() {
+  if (sample.sound === 'flush' && said.flush) return `Drip got it right${said.running ? ': a flush, then the tank filling up' : ''}.`;
+  const [longest] = Object.entries(said).sort((a, b) => b[1] - a[1])[0] ?? [];
+  return longest === sample.sound ? 'Drip got it right.' : `Drip got it wrong: it was ${REALLY[sample.sound]}.`;
+}
+
+// Stop listening but leave the numbers up, for the replay and the tag.
+function hold() {
+  if (!mic) return;
+  const old = mic;
+  mic = null;
   drawing = false;
   brain.stop();
+  endCheck();
+  latest = heard ? { ...heard, recent: latest.recent, drips: latest.drips } : null;
+  render();
+  text('count', (heard?.drips ?? 0).toLocaleString('en-US'));
+  text('again', sample ? 'Play it again' : 'Listen again');
   show('again', true);
-  text('sure', 'That was the whole recording.');
-  mic?.stop();
+  show('restart', false);
+  for (const id of ['paused', 'phantom']) show(id, false);
+  text('stop', 'Back');
+  renderTools();
+  old.stop();
+  awake.off();
 }
 
 async function stop() {
@@ -170,22 +267,64 @@ async function stop() {
   mic = null;
   sample = null;
   heard = null;
+  latest = null;
   log = null;
   drawing = false;
   brain.stop();
   endCheck();
   for (const id of ['live', 'paused', 'phantom']) show(id, false);
   show('opening', true);
+  text('start-status', '');
   setReady(true);
-  $('start').focus();
+  setLevel();
+  $('hear').focus({ preventScroll: true });
   renderTools();
   await Promise.all([old?.stop(), awake.off()]);
 }
 
 async function playAgain() {
   const s = sample;
-  await stop();
+  stop(); // not awaited: iPhones only allow sound started straight from the tap
   await start(s);
+}
+
+// ---------- the replay and the tag ----------
+
+function openYearOf() {
+  const { perMinute, lastPerMinute, label, confidence } = heard;
+  const pieces = grains.cut(drips);
+  duel?.stop();
+  hold();
+  covered = true;
+  openYear({
+    grains: pieces,
+    sampleRate: grains.sampleRate,
+    perMinute: perMinute ?? lastPerMinute,
+    dropMl: settings.dropMl,
+    water,
+    judge: (samples) => brain.judge(samples),
+    said: label && { label, confidence },
+    onTag: openTagOf,
+    onClose: uncover,
+  });
+}
+
+function openTagOf() {
+  hold();
+  covered = true;
+  openTag({
+    place: sample ? 'Practice recording' : '',
+    times: drips.slice(),
+    perMinute: heard.perMinute ?? heard.lastPerMinute,
+    dropMl: settings.dropMl,
+    seconds: Math.max(1, Math.round(heard.t - heardFrom)),
+    onClose: uncover,
+  });
+}
+
+function uncover() {
+  covered = false;
+  setLevel();
 }
 
 // Events carry over so a flush just before night mode still explains a refill.
@@ -201,49 +340,77 @@ function newLog() {
 
 // ---------- while listening ----------
 
+
 brain.onTick = (tick) => {
   if (!mic) return;
-  const more = tick.drips > (heard?.drips ?? 0);
-  heard = tick;
-  strip.setDrips(tick.recent);
-  const { changed, phantom } = log.step({ now: Date.now(), label: tick.label, drips: tick.drips, perMinute: tick.perMinute });
-  if (phantom) showPhantom(phantom);
-  if (night) nightTick(changed);
-  render();
-  if (more) {
-    const css = getComputedStyle(document.documentElement);
-    const [accent, ink] = ['--accent', '--ink'].map((v) => css.getPropertyValue(v).trim());
-    $('count').animate?.([{ color: accent }, { color: ink }], { duration: 450, easing: 'ease-out' });
-  }
+  latest = tick;
+  letFall(tick);
+  if (sample) waiting.push(tick);
+  else take(tick);
 };
 brain.onGap = ({ t, seconds }) => check?.gap(t, seconds);
 brain.onError = (message) => text('sure', `Something went wrong: ${message}`);
 
-let drawnAt = 0;
-function draw(ms) {
-  if (!drawing) return;
-  requestAnimationFrame(draw);
-  if (ms - drawnAt < DRAW_MS || clockNow === null) return;
-  drawnAt = ms;
-  if (!night) strip.draw(clockNow);
+const delay = () => (sample ? 0 : MIC_DELAY_S);
+
+// One falling drop for each drip counted, landing at the drip's own time.
+function letFall({ recent, beat }) {
+  const now = mic.now;
+  const from = tip();
+  for (const t of recent) {
+    if (t - falling < (beat ? beat * 0.55 : 0.2)) continue;
+    const inMs = (t + delay() - now) * 1000;
+    falling = t;
+    if (inMs > 60 && !night && !document.hidden) water.drop({ ...from, at: performance.now() + inMs, r: 11, onLand: bump });
+  }
 }
 
-const NAMES = { drip: 'drip', running: 'running', flush: 'flush', quiet: 'no leak' };
+function bump() {
+  if (!water.still) $('count').animate?.([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+}
+
+// Put an answer on screen.
+function take(tick) {
+  heard = tick;
+  if (tick.label) said[tick.label] = (said[tick.label] ?? 0) + 1;
+  heardFrom ??= tick.t - 2;
+  drips = [...drips.filter((t) => t < tick.t - RECENT_S), ...tick.recent].slice(-60);
+  strip.setDrips(latest.recent);
+  const { changed, phantom } = log.step({ now: Date.now(), label: tick.label, drips: tick.drips, perMinute: tick.perMinute });
+  if (phantom) showPhantom(phantom);
+  if (night) nightTick(changed);
+  render();
+}
+
+function draw() {
+  if (!drawing || !mic) return;
+  requestAnimationFrame(draw);
+  const now = mic.now;
+  if (now === null || night) return;
+  while (waiting.length && waiting[0].t - 1 <= now) take(waiting.shift());
+  strip.draw(now);
+  // Drops still in the air don't count yet.
+  const inAir = latest ? latest.recent.filter((t) => t + delay() > now).length : 0;
+  text('count', ((latest?.drips ?? 0) - inAir).toLocaleString('en-US'));
+}
+
+const NAMES = { drip: 'Drip', running: 'Running water', flush: 'Flush', quiet: 'No leak' };
 
 function render() {
   const label = heard?.label ?? null;
   $('label').dataset.label = label ?? '';
-  text('label', NAMES[label] ?? 'listening');
+  text('label', NAMES[label] ?? 'Listening');
   text('sure', label ? `${Math.min(99, Math.round(heard.confidence * 100))}% sure` : 'Getting used to the room');
 
   const live = heard?.perMinute != null;
   const rate = heard?.perMinute ?? heard?.lastPerMinute ?? null;
   $('numbers').dataset.live = String(live || rate === null);
-  text('count', (heard?.drips ?? 0).toLocaleString('en-US'));
+  text('count-note', heard?.drips === 1 ? 'drip counted' : 'drips counted');
   text('rate', rate === null ? '–' : Math.round(rate));
   text('rate-note', live && heard.beat ? `a minute, one every ${heard.beat.toFixed(1)} s` : 'a minute');
   text('gallons', formatGallons(gallonsPerYear(rate, settings.dropMl)));
-  text('gallons-note', `gallons a year${rate === null ? '' : live ? ' at this speed' : ' at the last drip’s speed'}`);
+  text('gallons-note', `gallons a year${rate === null || live ? '' : ', at the last drip’s speed'}`);
+  show('next', rate !== null && heard.drips >= ENOUGH_DRIPS);
 }
 
 function showPhantom(event) {
@@ -256,6 +423,7 @@ function showPhantom(event) {
     `It has run for 10 seconds, and Drip heard no flush ${since}. If no tap is on, a toilet may be refilling on its own.`,
   );
   show('phantom', true);
+  if (!night) $('phantom').scrollIntoView({ block: 'nearest' });
 }
 
 function setPhantomAlert(on) {
@@ -276,33 +444,34 @@ function link(href, words) {
 }
 
 function renderCredit(el, verb, s) {
-  el.replaceChildren(`${verb} “${s.name}”, recorded by `, link(s.url, s.by), '. Your microphone is off.');
+  el.replaceChildren(`${verb} a real recording: “${s.name}” by `, link(s.url, s.by), '. Your microphone is off.');
 }
 
 function renderSamples() {
   $('samples').replaceChildren(
-    ...SAMPLES.map((s) => {
+    ...SAMPLES.slice(1).map((s) => {
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'sample';
-      b.disabled = true;
       b.textContent = s.name;
-      b.addEventListener('click', () => start(s));
+      b.addEventListener('click', async () => {
+        if (!$('live').hidden) stop();
+        start(s);
+      });
       li.append(b);
       return li;
     }),
   );
   $('credits').replaceChildren(
-    'Recordings from Freesound, all CC0: ',
-    ...SAMPLES.flatMap((s, i) => [i ? ', ' : '', link(s.url, `${s.name.replace(/ \(.*/, '').toLowerCase()} by ${s.by}`)]),
+    'Recordings from Freesound, all free to use (CC0): ',
+    ...SAMPLES.flatMap((s, i) => [i ? ', ' : '', link(s.url, `${s.name.toLowerCase()} by ${s.by}`)]),
     '.',
   );
 }
 
 function renderResults(results) {
   if (!results) return;
-  if (results.trained_on) text('how-trained', `${results.trained_on.recordings.toLocaleString('en-US')} real recordings from ${results.trained_on.people.toLocaleString('en-US')} people`);
   const pct = (v) => `${Math.round(v * 100)}%`;
   const rows = [
     ['Names the sound', pct(results.accuracy)],
@@ -310,7 +479,7 @@ function renderResults(results) {
     ['Finds the running tap', pct(results.recall.running)],
     ['Finds the flush', pct(results.recall.flush)],
     ['Stays calm when it isn’t water', pct(results.recall.quiet)],
-    results.counts && ['Drips counted', `${results.counts.counted} of ${results.counts.true}`],
+    results.counts && [`Drips counted in the first 10 seconds of ${results.counts.recordings} recordings`, `${results.counts.counted} of ${results.counts.true}`],
   ].filter(Boolean);
   $('results').replaceChildren(
     ...rows.map(([name, value]) => {
@@ -354,7 +523,7 @@ function checkTick() {
     return;
   }
   const { phase, left } = check.at(clockNow);
-  text('check-phase', phase === 'ready' ? 'Watch the faucet. Start counting in' : 'Count every drip.');
+  text('check-phase', phase === 'ready' ? 'Watch the faucet. Start counting in' : phase === 'counting' ? 'Count every drip.' : 'Stop counting.');
   text('check-left', left);
   if (phase === 'counting' && $('check-run').dataset.phase !== 'counting') navigator.vibrate?.(80);
   $('check-run').dataset.phase = phase;
@@ -417,7 +586,7 @@ function setDropSize(ml, message) {
   const stored = saveSettings();
   text('size-message', stored ? message : `${message} This phone couldn’t save it for next time.`);
   renderSize();
-  if (mic) render();
+  if (heard) render();
   renderNights();
 }
 
@@ -571,13 +740,20 @@ function renderTools() {
 
 // ---------- wire up ----------
 
+$('hear').addEventListener('click', () => start(SAMPLES[0]));
 $('start').addEventListener('click', () => start());
 $('again').addEventListener('click', playAgain);
 $('stop').addEventListener('click', stop);
+$('year-open').addEventListener('click', openYearOf);
+$('tag-open').addEventListener('click', openTagOf);
+$('duel').addEventListener('duel-start', () => mic && stop());
 $('resume').addEventListener('click', () => mic?.resume());
 $('restart').addEventListener('click', () => {
   brain.reset();
-  if (heard) heard = { ...heard, drips: 0, perMinute: null, lastPerMinute: null, beat: null };
+  if (heard) heard = { ...heard, drips: 0, recent: [], perMinute: null, lastPerMinute: null, beat: null };
+  latest = heard;
+  drips = [];
+  heardFrom = heard?.t ?? null;
   strip.setDrips([]);
   render();
 });
@@ -597,6 +773,7 @@ $('size-reset').addEventListener('click', () => setDropSize(DEFAULT_DROP_ML, 'Ba
 $('night-start').addEventListener('click', startNight);
 $('night-stop').addEventListener('click', stopNight);
 $('night').addEventListener('cancel', (e) => e.preventDefault()); // a stray Escape shouldn't end the night
+$('night').addEventListener('close', () => night && $('night').showModal()); // browsers let a second Escape through
 $('night-select').addEventListener('change', (e) => renderNights(Number(e.target.value)));
 $('summary-delete').addEventListener('click', deleteNight);
 document.addEventListener('visibilitychange', () => {

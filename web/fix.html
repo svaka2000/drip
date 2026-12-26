@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Repair tag, Drip</title>
+    <meta name="description" content="A dripping tap’s repair tag. After the repair, Drip listens again and tells you if it still hears drips. No sound leaves your phone." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#24292b" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/tag.css" />
+    <script type="module" src="js/fix.js"></script>
+  </head>
+  <body>
+    <main>
+      <noscript><p style="padding: 2rem">This page needs JavaScript to read the tag and to listen.</p></noscript>
+
+      <section id="bad" class="fix-bad" hidden>
+        <h1>This link has no tag in it.</h1>
+        <p>Part of the link may have been cut off. Scan the code on the tag again, or ask for the link again.</p>
+        <a class="btn" href="index.html">Check a tap with Drip</a>
+      </section>
+
+      <section id="top" class="fix-top" hidden>
+        <div class="tag-stage" id="stage"><a class="fix-home" href="index.html">Drip</a></div>
+        <div class="tag-panel">
+          <h1>This tap was dripping. Is it fixed?</h1>
+          <p>Drip is a web page that listens for leaks. It heard this tap dripping and wrote this repair tag.</p>
+          <button id="begin" class="btn" type="button">I fixed it. Listen again.</button>
+        </div>
+      </section>
+
+      <section id="check" class="check" tabindex="-1" aria-label="Listening again" hidden></section>
+
+      <section id="next" class="next" hidden>
+        <h2>What to do next</h2>
+        <div class="next-choices" id="choices">
+          <button class="btn btn--line" type="button" data-next="spout" aria-expanded="false">It drips from the spout</button>
+          <button class="btn btn--line" type="button" data-next="handle" aria-expanded="false">It leaks at the handle</button>
+          <button class="btn btn--line" type="button" data-next="toilet" aria-expanded="false">It’s a toilet</button>
+          <button class="btn btn--line" type="button" data-next="rent" aria-expanded="false">I rent, or it’s at school</button>
+        </div>
+        <div id="answer" class="next-answer" aria-live="polite"></div>
+        <p class="next-more">More help: <a href="https://www.epa.gov/watersense/fix-leak-week">the EPA’s Fix a Leak Week page</a> and <a href="https://www.ifixit.com/Wiki/Leaky_Faucet">iFixit’s leaky faucet page</a>.</p>
+        <p class="next-small">A tag is a note about what a phone heard, not proof.</p>
+      </section>
+    </main>
+  </body>
+</html>

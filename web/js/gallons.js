@@ -12,7 +12,7 @@ export function gallonsPerYear(dripsPerMinute, dropMl = DEFAULT_DROP_ML) {
 
 // The user catches 100 drips in a measuring cup and types the mL.
 export function dropSizeFrom100(input) {
-  const text = String(input ?? '').trim().replace(',', '.');
+  const text = String(input ?? '').replace(/ml\s*$/i, '').trim().replace(',', '.');
   const ml = text === '' ? NaN : Number(text);
   if (!Number.isFinite(ml)) return { ok: false, message: 'Type how many mL you collected, like 18.' };
   if (ml < 1 || ml > 100) {

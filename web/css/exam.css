@@ -1,0 +1,76 @@
+/* A tiled wall with an enamel station sign set into it. One tile is one clip. */
+
+.wall { position: relative; background: var(--porcelain); overflow: hidden; }
+.wall canvas { width: 100%; touch-action: manipulation; }
+.wall.ready canvas { cursor: pointer; }
+.probe { position: absolute; visibility: hidden; width: 0; height: 100svh; }
+
+.sign { position: absolute; background: var(--water); color: #fff; container-type: inline-size; }
+.sign-in { position: absolute; inset: 0; }
+.sign section { display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem 1.35rem 1.35rem; }
+.sign.measuring .sign-in { position: static; }
+.sign h1 { font-size: min(11.7cqw, 5.5rem); margin: 1.1rem 0 1rem; }
+.sign p { line-height: 1.4; }
+.home { display: inline-flex; align-items: center; min-height: 2.75rem; margin: -0.5rem 0; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.03em; color: #fff; text-decoration-thickness: 3px; }
+.sign :focus-visible, .panel :focus-visible { outline-color: var(--tag); }
+
+.choices { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.35rem 0 1rem; width: 100%; }
+.sign .btn, .panel .btn { background: #fff; color: var(--water); flex: 1 1 14rem; padding-inline: 0.75rem; font-size: 1.1875rem; }
+.sign .btn:hover, .panel .btn:hover { background: var(--porcelain); color: var(--water-deep); }
+.sign .btn--quiet, .panel .btn--quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.sign .btn--quiet:hover, .panel .btn--quiet:hover { background: #fff; color: var(--water); }
+.small { font-size: 0.9375rem; }
+.trouble { margin-top: 1rem; padding: 0.7rem 0.9rem 0.6rem; background: #fff; color: var(--ink); font-weight: 700; }
+
+.sign .score { font-size: clamp(5.5rem, 33cqw, 13rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; margin: 1.6rem 0 0.4rem -0.04em; }
+.tally { font-size: clamp(1.35rem, 6cqw, 2.1rem); font-weight: 800; line-height: 1.15 !important; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: 0.5rem; text-wrap: balance; }
+.tally:focus { outline: none; }
+#clock { font-family: var(--mono); font-weight: 500; }
+
+.cursor { position: absolute; z-index: 2; appearance: none; border: 0; padding: 0; background: none; pointer-events: none; }
+.cursor.on { outline: 4px solid var(--ink); }
+.cursor:focus-visible { outline: 4px solid var(--ink); box-shadow: inset 0 0 0 7px var(--tag); }
+
+.results { display: grid; gap: 2rem 4rem; padding: clamp(3rem, 8vw, 6rem) var(--edge); }
+/* Room to scroll the table clear of the open panel. */
+body:has(.panel:not([hidden])) .results { padding-bottom: 30rem; }
+.results p { margin-top: 1.1rem; }
+table { border-collapse: separate; border-spacing: 2px; background: var(--grout); width: 100%; max-width: 44rem; table-layout: fixed; align-self: start; font-variant-numeric: tabular-nums; }
+th, thead td { background: var(--porcelain); font-weight: 700; font-size: 0.9375rem; line-height: 1.15; text-align: left; padding: 0.5rem 0.3rem 0.4rem 0; vertical-align: bottom; }
+thead th { padding-left: 0.4rem; }
+tbody th { vertical-align: middle; padding-left: 0.6rem; font-size: 1.0625rem; font-weight: 800; }
+tbody td { padding: 0; height: clamp(3.75rem, 9vw, 6.25rem); }
+td button { appearance: none; border: 0; width: 100%; height: 100%; min-height: 3.75rem; padding: 0.15em 0 0; cursor: pointer; font: 900 clamp(1.35rem, 3.4vw, 2.5rem)/1 var(--sans); letter-spacing: -0.03em; background: var(--red); color: #fff; }
+td button.right { background: #fff; color: var(--ink); }
+td button.none { background: #e3eae9; color: var(--soft); font-weight: 600; cursor: default; }
+td button[aria-pressed='true'] { box-shadow: inset 0 0 0 5px var(--ink); }
+
+.panel { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; background: var(--iron); color: #fff; padding: 1.2rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); max-height: 78svh; overflow-y: auto; }
+.panel a { color: #fff; }
+.close { position: absolute; top: 0.4rem; right: 0.4rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; appearance: none; background: none; border: 0; color: #fff; cursor: pointer; }
+.verdict { font-size: 1.625rem; font-weight: 900; line-height: 1.12; letter-spacing: -0.025em; padding-right: 2.5rem; }
+.mark { display: inline-block; padding: 0.2em 0.4em 0.06em; margin-right: 0.2em; background: #fff; color: var(--ink); }
+.mark.wrong { background: var(--red); color: #fff; }
+#truth { margin-top: 0.45rem; }
+.bars { display: grid; grid-template-columns: auto 1fr auto; gap: 0.3rem 0.75rem; align-items: center; margin: 0.9rem 0; font-size: 1rem; line-height: 1.2; }
+.bars i { display: block; height: 0.8rem; background: #fff; min-width: 2px; }
+.bars .bad i { background: var(--red); }
+.bars .bar { background: #3c4447; }
+.bars .num { font-family: var(--mono); font-weight: 600; text-align: right; min-width: 3ch; }
+.panel-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.panel-buttons .btn { min-height: 3rem; font-size: 1rem; padding-inline: 0.5rem; }
+#play { grid-column: 1 / -1; min-height: 3.5rem; font-size: 1.25rem; }
+.credit { margin-top: 0.85rem; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.credit a { display: inline-block; padding-block: 0.15rem; }
+
+@media (max-width: 480px) {
+  th { font-size: 0.875rem !important; }
+  tbody th { padding-left: 0.35rem; }
+}
+@media (min-width: 720px) {
+  .sign section { padding: 2rem 2.25rem 1.75rem; }
+  .panel { left: auto; right: 1.5rem; bottom: 1.5rem; width: 25rem; padding: 1.4rem 1.5rem 1.2rem; }
+}
+@media (min-width: 1100px) {
+  .results { grid-template-columns: 1fr minmax(0, 44rem); }
+}

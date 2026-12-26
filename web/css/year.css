@@ -1,0 +1,99 @@
+/* Hear a year. Words are under the water (31), which turns them white.
+   Things you press, the wheels and the sign are above it (50). .year itself has
+   no z-index on purpose: with one, its parts couldn't sit on both sides. */
+
+.year-on { overflow: hidden; }
+.year-away { visibility: hidden !important; }
+
+.year {
+  position: absolute; inset: 0 0 auto; height: 100vh; height: 100dvh; overflow: hidden auto; overscroll-behavior: contain;
+  display: grid; grid-template: auto auto auto minmax(0, 1fr) / 1fr auto; gap: 0 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) var(--edge) max(1rem, env(safe-area-inset-bottom));
+}
+.year-back { position: fixed; inset: 0; z-index: 30; background: var(--porcelain); }
+.year :is(h2, p) { position: relative; z-index: 31; color: #070707; } /* blacker than --ink, so it turns pure white */
+.year .plate, .year-wheels { position: relative; z-index: 50; color: #fff; }
+.year .btn { position: relative; z-index: 50; background: #fff; color: var(--water); box-shadow: inset 0 0 0 3px var(--water); }
+.is-silent.year .btn { box-shadow: none; }
+.is-over.year [data-do=tag] { background: var(--tag); color: var(--ink); }
+.year .btn:not([data-do=tag]):hover { background: var(--water-deep); color: #fff; box-shadow: inset 0 0 0 3px #fff; }
+.year :focus-visible { outline: 4px solid #fff; outline-offset: 0; box-shadow: 0 0 0 8px var(--ink); }
+.year h2:focus-visible { outline: 0; box-shadow: none; }
+
+.year-x { grid-area: 1 / 2; align-self: start; }
+.year-hears { grid-area: 1 / 1; min-width: 0; }
+.year-hears p:first-child { font-weight: 700; font-size: 1rem; line-height: 1.2; }
+.year .plate { margin-top: 0.4rem; font-size: clamp(1rem, 5.2vw, 1.6rem); white-space: nowrap; }
+
+.year-clock { grid-area: 2 / 1 / auto / -1; padding-top: clamp(0.75rem, 4svh, 2.5rem); }
+.year-clock h2 { font-size: clamp(3.2rem, 17.5vw, 5.5rem); white-space: nowrap; }
+.year-count { font: 600 1.05rem/1.4 var(--mono); }
+
+.year-meter { grid-area: 3 / 1 / auto / -1; margin-top: clamp(0.6rem, 2.5svh, 1.5rem); }
+.year-wheels { font-size: min(calc((100vw - 2 * var(--edge)) / 4.2), 14svh, 7.5rem); }
+.year-meter p { font-weight: 800; font-size: 1.35rem; line-height: 1.2; margin-top: 0.35rem; }
+
+.year-tap { grid-area: 4 / 1 / auto / -1; justify-self: center; text-align: center; padding-top: clamp(0.25rem, (100svh - 36rem) * 0.2, 4rem); }
+.year-handle {
+  position: relative; z-index: 50; display: block; margin: 0 auto; padding: 0; width: min(62vw, 32svh, 24rem); aspect-ratio: 1;
+  background: none; border: 0; border-radius: 50%; cursor: grab; touch-action: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.year-handle:active { cursor: grabbing; }
+.year-handle svg { width: 100%; height: 100%; pointer-events: none; }
+.year-turn { transform-origin: 0 0; }
+.year-turn :is(circle, path) { fill: none; }
+.year-metal { stroke: var(--water); stroke-width: 32; }
+.year-halo { stroke: #fff; stroke-width: 42; }
+.year-turn .year-hub { fill: var(--water); }
+.year-turn .year-nut { fill: #fff; }
+.year-hold { font-weight: 900; font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0.5rem auto 0; user-select: none; -webkit-user-select: none; }
+.year-hint { min-height: 1.45em; user-select: none; -webkit-user-select: none; }
+
+/* The silence: a full screen of water, the meter, and nothing else. */
+.is-silent .year-tap, .is-over .year-clock { visibility: hidden; }
+.is-over :is(.year-clock, .year-tap, .year-hears, .year-x) { display: none; }
+.is-over.year { align-content: safe center; grid-template-rows: auto auto; }
+.is-over .year-meter { grid-row: 1; }
+.is-over .year-meter p { display: none; }
+.is-over .year-wheels { font-size: min(calc((100vw - 2 * var(--edge)) / 4.2), 11svh, 7rem); }
+.year-end { grid-area: 2 / 1 / auto / -1; padding-top: clamp(1rem, 3svh, 2rem); }
+.year-end h2 { font-size: clamp(2.6rem, 12.4vw, 6.5rem); }
+.year-end .year-open { font-weight: 800; font-size: clamp(1.4rem, 5.8vw, 2.25rem); line-height: 1.15; letter-spacing: -0.02em; margin-top: 0.8rem; }
+.year-verdict { margin-top: 0.8rem; }
+.year-verdict:empty { display: none; }
+.year-do { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.35rem 0 1.1rem; }
+.year-do .btn { flex: 1 1 9rem; padding-inline: 0.75rem; }
+.year-do [data-do=tag] { flex-basis: 100%; }
+.year .year-small { font-size: 0.9375rem; line-height: 1.35; margin-top: 0.4rem; }
+.year-small a { color: inherit; display: inline-block; padding-block: 0.3rem; }
+.year-small a:focus-visible { outline-color: var(--ink); box-shadow: none; }
+
+@media (hover: none) { .year .btn:not([data-do=tag]):hover { background: #fff; color: var(--water); } }
+@media (max-width: 22rem) {
+  .year-do { gap: 0.5rem; margin-block: 1rem 0.6rem; }
+  .year-do .btn { flex-basis: 7.5rem; padding-inline: 0.4rem; font-size: 1.125rem; min-height: 3.25rem; }
+  .year-do [data-do=tag] { flex-basis: 100%; }
+}
+
+@media (min-width: 60rem), (min-aspect-ratio: 5/4) and (min-width: 40rem) {
+  .year { grid-template: auto auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); padding-block: clamp(1rem, 5svh, 3.5rem); column-gap: 4vw; }
+  .year-x { justify-self: end; z-index: 51 !important; }
+  .year .plate { font-size: clamp(1.3rem, 2.4vw, 2.4rem); }
+  .year-clock { grid-area: 2 / 1; padding-top: clamp(1rem, 9svh, 6rem); }
+  .year-clock h2 { font-size: min(8.6vw, 22svh); }
+  .year-count { font-size: 1.35rem; }
+  .year-meter { grid-area: 3 / 1; margin-top: clamp(1rem, 5svh, 3rem); }
+  .year-wheels { font-size: min(9.6vw, 22svh); }
+  .year-meter p { font-size: 1.75rem; }
+  .year-tap { grid-area: 1 / 2 / -1 / 2; align-self: center; padding-top: 0; }
+  .year-handle { width: min(32vw, 62svh); }
+  .year-hold { font-size: 2rem; margin-top: 1rem; }
+  .is-over.year { grid-template: auto auto / 1fr; }
+  .is-over .year-wheels { font-size: min(9vw, 17svh); }
+  .is-over .year-end { grid-area: 2 / 1; }
+  .year-end h2 { font-size: min(8vw, 17svh); }
+  .year-do { max-width: 46rem; flex-wrap: nowrap; }
+  .year-do .btn { flex: 0 1 auto; padding-inline: 1.6rem; }
+  .year-end .year-open { font-size: min(3.6vw, 7svh); }
+}
