@@ -68,6 +68,9 @@
   margin: 0 0 0 -4px;
   font-family: var(--display);
   font-weight: 650;
+  height: min(27vw, 122px); /* the same for every word, so nothing below it jumps */
+  display: flex;
+  align-items: flex-end;
   font-size: min(28vw, 128px);
   line-height: 0.95;
   letter-spacing: -0.03em;
@@ -119,11 +122,16 @@
   grid-column: 1 / -1;
 }
 
+.numbers .wide dt {
+  min-height: 0;
+}
+
 .numbers dd {
   margin: 0;
 }
 
 .numbers dt {
+  min-height: 2.8em;
   font-size: 17px;
   color: var(--muted);
 }
