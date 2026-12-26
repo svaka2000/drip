@@ -65,7 +65,7 @@ QUIET = {
     "Finger_snapping": 30, "Tap": 40, "Zipper_(clothing)": 15, "Crumpling_and_crinkling": 20, "Scissors": 15,
     "Frying_(food)": 40, "Music": 90, "Traffic_noise_and_roadway_noise": 40, "Bark": 20, "Bird": 20, "Wind": 25,
 }
-PER_PERSON = {"drip": 6, "running": 6, "flush": 4, "quiet": 3}  # so no one person dominates
+PER_PERSON = {"drip": 12, "running": 6, "flush": 4, "quiet": 3}  # so no one person dominates
 
 
 def fetch(url):

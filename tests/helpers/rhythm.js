@@ -1,5 +1,5 @@
 import { Rhythm } from '../../web/js/rhythm.js';
-import { loadMeyda } from '../../train/offline.js';
+import { loadMeyda } from '../../train/meyda.js';
 
 const Meyda = loadMeyda();
 

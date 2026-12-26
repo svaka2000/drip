@@ -1,0 +1,57 @@
+{
+ "classes": [
+  "drip",
+  "running",
+  "flush",
+  "quiet"
+ ],
+ "trained_at": "2026-12-26T09:00:04+00:00",
+ "start": "EfficientAT mn10_as",
+ "check": [
+  0.102881,
+  0.027169,
+  0.008651,
+  0.861299
+ ],
+ "results": {
+  "accuracy": 0.9267495094833225,
+  "accuracy_range": [
+   0.9081106493837208,
+   0.9435445367358951
+  ],
+  "accuracy_as_recorded": 0.9195552648790059,
+  "recall": {
+   "drip": 0.8679245283018868,
+   "running": 0.9111747851002865,
+   "flush": 0.8733333333333333,
+   "quiet": 0.948051948051948
+  },
+  "precision": {
+   "drip": 0.7863247863247863,
+   "running": 0.9008498583569405,
+   "flush": 0.8972602739726028,
+   "quiet": 0.9594742606790799
+  },
+  "f1": {
+   "drip": 0.8251121076233184,
+   "running": 0.905982905982906,
+   "flush": 0.8851351351351351,
+   "quiet": 0.9537289058247143
+  },
+  "clips": 1529,
+  "trained_on": {
+   "recordings": 1572,
+   "people": 859
+  },
+  "tested_on": {
+   "recordings": 721,
+   "people": 465
+  },
+  "counts": {
+   "recordings": 9,
+   "true": 66,
+   "counted": 66,
+   "average_error": 0
+  }
+ }
+}

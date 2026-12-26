@@ -21,9 +21,12 @@ freesound_id,split,sound,kind,creator,license,title,url
 79608,dev,drip,drip,Benboncan,CC BY 3.0,Drips on Bowl.wav,https://freesound.org/s/79608/
 85873,dev,drip,drip,MWLANDI,CC BY 3.0,Shower Driping Fast to Slow.aif,https://freesound.org/s/85873/
 85874,dev,drip,drip,MWLANDI,CC BY 3.0,Shower Driping Slow .aif,https://freesound.org/s/85874/
+85879,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 1 .aif,https://freesound.org/s/85879/
+85880,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 2.aif,https://freesound.org/s/85880/
 85881,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 3.aif,https://freesound.org/s/85881/
 85882,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 4.aif,https://freesound.org/s/85882/
 85883,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 5.aif,https://freesound.org/s/85883/
+85884,dev,drip,drip,MWLANDI,CC BY 3.0,Water Driping 6.aif,https://freesound.org/s/85884/
 85886,dev,drip,drip,MWLANDI,CC BY 3.0,Water Droplet .aif,https://freesound.org/s/85886/
 95743,dev,drip,drip,makemebad,CC0,water drop.wav,https://freesound.org/s/95743/
 104015,dev,drip,drip,RutgerMuller,CC0,Tap Water Multiple.aif,https://freesound.org/s/104015/
@@ -35,6 +38,7 @@ freesound_id,split,sound,kind,creator,license,title,url
 121364,dev,drip,drip,mugwood,CC BY 3.0,shedDripsGentle2.wav,https://freesound.org/s/121364/
 129296,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.mono.02.wav,https://freesound.org/s/129296/
 129298,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.mono.08.wav,https://freesound.org/s/129298/
+129299,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.mono.07.loop.wav,https://freesound.org/s/129299/
 129303,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.mono.10.wav,https://freesound.org/s/129303/
 129305,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.stereo.15.wav,https://freesound.org/s/129305/
 129322,dev,drip,drip,dobroide,CC BY 3.0,20110924_dripping.stereo.04.wav,https://freesound.org/s/129322/
@@ -46,6 +50,9 @@ freesound_id,split,sound,kind,creator,license,title,url
 166317,dev,drip,drip,Adam_N,CC0,Water_drop_1.wav,https://freesound.org/s/166317/
 166318,dev,drip,drip,Adam_N,CC0,Water_drop_4.wav,https://freesound.org/s/166318/
 166319,dev,drip,drip,Adam_N,CC0,Water_drop_7.wav,https://freesound.org/s/166319/
+166320,dev,drip,drip,Adam_N,CC0,Water_drop_6.wav,https://freesound.org/s/166320/
+166321,dev,drip,drip,Adam_N,CC0,Water_drop_5.wav,https://freesound.org/s/166321/
+166322,dev,drip,drip,Adam_N,CC0,Water_drop_8.wav,https://freesound.org/s/166322/
 166325,dev,drip,drip,Adam_N,CC0,Water_drop_9.wav,https://freesound.org/s/166325/
 166950,dev,drip,drip,jamesabels,CC0,Drip_003,https://freesound.org/s/166950/
 166951,dev,drip,drip,jamesabels,CC0,Drip_002.wav,https://freesound.org/s/166951/
@@ -57,10 +64,16 @@ freesound_id,split,sound,kind,creator,license,title,url
 197900,dev,drip,drip,Millavsb,CC0,two drops.WAV,https://freesound.org/s/197900/
 207571,dev,drip,drip,syrinscape,CC BY 3.0,Drip10.wav,https://freesound.org/s/207571/
 207572,dev,drip,drip,syrinscape,CC BY 3.0,Drip1.wav,https://freesound.org/s/207572/
+207573,dev,drip,drip,syrinscape,CC BY 3.0,Drip16.wav,https://freesound.org/s/207573/
 207574,dev,drip,drip,syrinscape,CC BY 3.0,Drip15.wav,https://freesound.org/s/207574/
 207582,dev,drip,drip,syrinscape,CC BY 3.0,Drip36.wav,https://freesound.org/s/207582/
+207584,dev,drip,drip,syrinscape,CC BY 3.0,Drip50.wav,https://freesound.org/s/207584/
+207599,dev,drip,drip,syrinscape,CC BY 3.0,Drip21.wav,https://freesound.org/s/207599/
 207600,dev,drip,drip,syrinscape,CC BY 3.0,Drip2.wav,https://freesound.org/s/207600/
 207601,dev,drip,drip,syrinscape,CC BY 3.0,Drip19.wav,https://freesound.org/s/207601/
+207607,dev,drip,drip,syrinscape,CC BY 3.0,Drip27.wav,https://freesound.org/s/207607/
+207611,dev,drip,drip,syrinscape,CC BY 3.0,Drip38.wav,https://freesound.org/s/207611/
+207614,dev,drip,drip,syrinscape,CC BY 3.0,Drip42.wav,https://freesound.org/s/207614/
 212112,dev,drip,drip,Taira Komori,CC BY 3.0,Waterdrop.mp3,https://freesound.org/s/212112/
 216924,dev,drip,drip,Taira Komori,CC BY 3.0,Dropping.mp3,https://freesound.org/s/216924/
 219373,dev,drip,drip,bushi3593,CC0,water dripping in faucet 1.wav,https://freesound.org/s/219373/

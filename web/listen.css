@@ -381,3 +381,88 @@
 .night .secondary {
   grid-row: 3;
 }
+
+/* Recordings to try */
+.samples {
+  margin-top: 20px;
+}
+
+.samples ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sample {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 17px;
+  text-align: left;
+}
+
+.sample::before {
+  content: '';
+  flex: none;
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-block: 7px solid transparent;
+  border-inline-start: 11px solid var(--accent);
+}
+
+.sample:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.samples .note {
+  margin-top: 12px;
+}
+
+.playing {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.playing a,
+.footer a,
+.how a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+#again {
+  width: auto;
+}
+
+/* How it works */
+.how {
+  margin-top: 28px;
+  scroll-margin-top: 20px;
+}
+
+.how h3 {
+  margin: 26px 0 6px;
+  font: 600 17px/1.3 var(--sans);
+}
+
+.how p {
+  margin: 0;
+  max-width: 36em;
+}
+
+.how .facts {
+  margin-top: 12px;
+}
+
+.footer p + p {
+  margin-top: 10px;
+}

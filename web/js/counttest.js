@@ -7,7 +7,7 @@ export const LEAD_S = 3; // time to look up from the phone
 export const TEST_S = 60;
 export const GOAL_PERCENT = 10;
 
-const SETTLE_S = 0.5; // a drip is confirmed a moment after it lands
+const SETTLE_S = 2; // the last drips are confirmed a moment after they land
 const MAX_LOST_S = 1;
 const MAX_HAND_COUNT = 1000;
 
@@ -35,8 +35,8 @@ export class CountTest {
   }
 
   // Call once the phase reaches 'answer'. Later drips can't change the number.
-  lockIn(counter) {
-    this.app ??= counter.countBetween(this.start, this.end);
+  lockIn(drips) {
+    this.app ??= drips;
   }
 
   finish(handText) {

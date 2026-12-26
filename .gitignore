@@ -4,8 +4,8 @@ node_modules/
 .claude/
 .venv/
 __pycache__/
-train/out/FAKE-*
-FAKE-*
 sounds/
 .efficientat/
 .venv-net/
+train/out/*.pt
+train/out/*.npz

@@ -1,2 +1,7 @@
-scikit-learn==1.9.1
 numpy==2.5.5
+onnx==1.24.0
+onnxruntime==1.32.0
+scikit-learn==1.10.0
+torch==2.16.0
+torchaudio==2.11.1
+torchvision==0.29.2

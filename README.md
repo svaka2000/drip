@@ -1,105 +1,99 @@
 # Drip
 
-Drip turns a phone into a leak listener. It hears dripping faucets and running toilets, counts the drips, and estimates how many gallons a year they waste. The listening happens on the phone. Audio is never uploaded or saved.
+**Your phone can hear a leak.** Put it near a sink or a toilet. Drip names the sound, counts the drips, and works out how many gallons a year you're losing. It's a web page, so there's nothing to install, and no sound ever leaves your phone.
 
-Built for [GenHacks](https://genhacks-open.devpost.com/) (Healthcare & Environmental track).
+**Try it: https://drip-lilac-seven.vercel.app** (no leak needed: it has real recordings you can play)
 
-## Status
+Built for [GenHacks 2026](https://genhacks-open.devpost.com/), Healthcare & Environmental track.
 
-- **Phase 1 (done): recorder.** You label sounds in your home (`drip`, `running`, `flush`, `quiet`) and it saves 38 numbers per 2-second clip, then exports them as a CSV.
-- **Phase 2 (built, waiting on real recordings): training.** Trains the model, tests it on rooms it never heard, and exports it for the phone.
-- **Phase 3 (built, waiting on a trained model): live detector.** Names the sound, counts drips and estimates gallons per year. Tested on made-up sounds only, never on real water.
-- **Phase 4 (simple version built, not yet run on a phone): night mode.** Keeps the screen on, logs what it hears and shows a summary in the morning.
+## Why
+
+The [EPA](https://www.epa.gov/watersense/fix-leak-week) says the average home's leaks waste more than 9,300 gallons of water a year, and that 9% of homes leak 50 gallons or more a day. A faucet that drips once a second wastes more than 3,000 gallons a year. Many leaks are quiet, or happen at night, so nobody notices.
+
+## What it does
+
+- **Names the sound:** a drip, running water, a flush, or no leak.
+- **Counts drips** and shows drips a minute and gallons a year.
+- **Watches overnight.** If water runs for 10 seconds and nobody flushed, a toilet may be refilling on its own. Drip writes down when.
+- **Checks itself.** A 60-second test compares its count with yours.
+
+## How it works
+
+```
+microphone ──► 2 seconds of sound ──► neural network ──► "drip"
+          └──► the last 22 seconds ──► find the beat  ──► 11 drips, one every 2.5 s
+```
+
+**The network** starts from [EfficientAT](https://github.com/fschmid56/EfficientAT), a small network that already learned everyday sounds from AudioSet. We gave it a new ending with four answers and fine-tuned it on 1,572 real recordings from 859 people. While training, each recording is replayed the way a phone might hear it: quieter, echoey, over a fan, through a cheap microphone.
+
+**The counting** was the hard part. Drips bounce: one drip makes a main hit and then a few splashes. Our first version counted every sudden sound, passed all its tests on made-up drips, and then counted 121 drips in real recordings that had 66. But a leaking faucet keeps time, like a slow clock. So Drip splits the sound into 24 bands of pitch, slides it over itself to find the gap where it matches best, and counts beats. The splashes fall between beats and drop out. See [`web/js/rhythm.js`](web/js/rhythm.js).
+
+## How good is it?
+
+Everything here was tested on recordings by people Drip had never heard. The test recordings were kept aside until the end.
+
+| | |
+|---|---:|
+| Names the sound correctly (1,529 clips from 465 people) | **93%** (95% range 91% to 94%) |
+| Finds drips / running water / flushes / no leak | 87% / 91% / 87% / 95% |
+| Counts drips (9 recordings, 66 drips) | **66 of 66** |
+| Our first version, trained and tested on the same recordings | 79%, and 121 drips counted instead of 66 |
+
+The full tables are in [`docs/test-report.md`](docs/test-report.md). The true drip counts were read off pictures of the sound before the counter ran ([`data/drip-counts.json`](data/drip-counts.json)). Those counts use the first 10 seconds of each recording. Afterwards we played one of the nine for its full 28 seconds, and the counter got lost when the faucet slowed down. We fixed that, so that one recording is no longer a surprise to it. The count on all nine stayed 66 of 66.
+
+The five recordings you can play on the site come from the test half too, but we picked clear ones.
+
+**What we haven't tested:** real homes. These are recordings from the internet, plus those recordings played into a real browser as its microphone. A full night on a real phone is next.
+
+**What fools it:**
+
+- **False drip alarms.** When it calls a 2-second clip a drip, it's right 79% of the time. That's why the page waits for several clips to agree and shows how sure it is.
+- **Frying food and fans** can sound like running water. In our live test on 329 recordings with no leak, these caused 8 of the 13 worst mistakes.
+- **Some ticking clocks.** A clock keeps time too, and 3 of them were called drips.
+- **Rain.** We played it 53 rain recordings. It called 37 of them "no leak", 8 running water, 5 a drip and 3 a flush.
+- **Silent leaks.** If you can't hear it, neither can Drip. For a toilet, use the EPA's food coloring test.
+- **Very slow drips.** It can't find a beat slower than one drip every 6 seconds.
 
 ## Run it
 
 ```bash
-npm run dev      # serves web/ at http://localhost:4310
-npm test         # unit tests for the JavaScript code
+npm run dev            # the app, at http://localhost:4310
+npm install && npm test   # tests, some of them on real recordings
 ```
 
-The recorder is the home page. The detector is at `/listen.html`.
-
-The microphone only works on `https://` pages or `localhost`. Add `?source=test` to the URL to use a built-in test sound instead of the mic.
-
-## How the recorder works
-
-1. The mic is opened with echo cancelling, noise suppression and auto gain turned **off**. Phones clean up voice by default, and that would erase quiet drips.
-2. [Meyda](https://meyda.js.org/) splits the sound into frames of 1,024 samples. For each frame it computes 13 MFCCs (numbers that describe a sound's tone), loudness (`rms`), zero-crossing rate, spectral centroid and spectral flatness.
-3. Drip computes spectral flux itself, which measures how much the sound changed since the last frame. Meyda 5.6.3's built-in `spectralFlux` is broken: it writes to an undeclared variable and reads negative array indexes.
-4. Each 2-second clip becomes one row: the mean and standard deviation of those 18 values, plus the loudest `rms` and `flux`. That's 38 numbers.
-
-The live detector uses the same code (`web/js/features.js`), so the numbers it sees match the numbers the model trained on.
-
-## Training the model (Phase 2)
+To train it again you need [uv](https://docs.astral.sh/uv/) and ffmpeg:
 
 ```bash
-npm run setup:py   # once: Python 3.12 + scikit-learn in .venv (needs uv)
-npm run train      # trains on data/*.csv
-npm run test:py    # tests for the training code
+npm run setup:net      # PyTorch and the pre-trained network
+npm run sounds         # downloads the 2,293 recordings (2 GB)
+npm run train          # about 13 minutes on an M-series Mac
+npm run test:net       # the sealed test
+npm run test:counts    # drip counts on real recordings
+npm run export         # writes web/model/drip.onnx
 ```
 
-`npm run train` does three things:
+| Where | What |
+|---|---|
+| `web/js/detector.js` | sound in, answers out |
+| `web/js/rhythm.js` | finds the beat and counts drips |
+| `web/js/brain-worker.js` | runs it all off the main thread, so no sound is missed |
+| `web/js/events.js` | night mode and the toilet alert |
+| `train/` | picks, downloads, trains, tests, exports |
+| `data/sounds.csv` | every recording, with its creator and license |
 
-1. **Tests on rooms it never heard.** For each room, it trains on every *other* room and labels this one. This "leave one room out" score is the honest number, because a real home is a room the model has never heard. It's saved to `train/out/report.md`, with precision, recall, F1 and a confusion matrix.
-2. **Checks the gate.** `drip` and `running` must each reach an F1 of 0.85 on unheard rooms. If they don't, record more clips and train again.
-3. **Writes `web/model.json`.** The final model learns from every room. The file includes a few test inputs with scikit-learn's answers, so the phone recomputes them and refuses to load the model if its math doesn't match.
-
-The model is a scaler plus a small neural network (one hidden layer of 32 neurons, relu, scikit-learn's `MLPClassifier`). `web/js/model.js` runs the same math in the browser, and `tests/model.test.js` checks that it matches scikit-learn to within 1e-9.
-
-`train/fake_data.py` makes **fake** clips for testing the pipeline. Never report numbers from fake data.
-
-## The live detector (Phase 3)
-
-Open `listen.html`. It needs `web/model.json`, which `npm run train` writes. Until that file exists, the page says the model hasn't been trained yet.
-
-- **Label.** Once a second it runs the model on the last 2 seconds of sound. The label only changes when a new sound wins clearly for a moment, so it doesn't flicker.
-- **Drip count.** While the label is `drip`, it counts sudden jumps in the sound. "Sudden" is measured against the last 2 seconds, so a fan doesn't hide drips and a quiet room doesn't create them. Two jumps within 150 ms count as one drip.
-- **Gallons per year.** Drips per minute × 525,600 × mL per drip ÷ 3,785.41. The default drip is 0.25 mL (USGS). To use your own, catch 100 drips in a measuring cup and type in the mL.
-- **60-second check.** Drip counts for a minute while you count by hand. You type in your count and it shows the difference as a percent. Results stay on the phone.
-
-The counter looks at the sound in overlapping slices, separate from the 38 numbers the model uses. Without the overlap, a short tick that falls at the edge of a slice disappears.
-
-### How well does it count?
-
-**On made-up sounds only.** `npm test` checks made-up drips at about 30, 60 and 120 a minute, with background noise, and requires the count to be within 10%. Real faucets still have to be checked with the 60-second check.
-
-Known weak spots, also from made-up sounds:
-
-- **Talking over a slow drip** adds false drips: 67–103% too many at 30 a minute. The count only runs while the label is `drip`, so this depends on the model calling speech `quiet`.
-- **A very echoey room** (1.5 seconds of echo) hides 10–23% of drips at 30 a minute.
-- **A tap or fan switching on** can add up to 3 drips.
-
-## Night mode (Phase 4)
-
-Tap **Start night mode** on the detector page with the phone plugged in. The screen stays on but dark, and Drip writes each event with its time to `localStorage`. When you stop it, you get a summary. It keeps the last 7 nights.
-
-**Running with no flush.** If water runs for 10 seconds with no flush in the 2 minutes before it, Drip warns that a toilet may be refilling on its own. A tap left on sounds the same, so you can switch the alert off.
-
-If the phone stops sending sound for a while, the summary says how much it missed. If the page is closed before you stop it, what it heard so far is kept and the summary says the night was cut off.
-
-## Try it without a mic or a trained model
-
-```bash
-npm run fake-model   # trains on made-up sounds, writes web/FAKE-model.json (ignored by git)
-npm run dev
-```
-
-Then open `http://localhost:4310/listen.html?source=test&model=fake`.
-
-To choose the sounds, add `&scene=quiet:5,drip60:20,running:15`. Each part is a sound and its length in seconds. The sounds are `drip30` (any speed), `running`, `flush`, `quiet`, `fan` and `talking`.
-
-Practice runs are marked on screen, and their results are stored apart from real ones. **Never report a number from a practice run.**
+The first version, which used 38 hand-picked numbers instead of a network, is at the git tag `first-version`.
 
 ## Built with
 
-- [Meyda 5.6.3](https://meyda.js.org/) for audio features (MIT, vendored in `web/vendor/`)
-- Plain HTML, CSS and JavaScript, with no build step
-- Python + scikit-learn for training (Phase 2)
-- Vercel for hosting
-- **Claude Code** (AI coding assistant), used to write and test the code. GenHacks requires AI tools to be listed.
+- **[FSD50K](https://zenodo.org/records/4060432)** (Fonseca et al.) and **[Freesound](https://freesound.org)**: the recordings. Only CC0 and CC BY clips. All 1,324 creators are credited in [`data/sounds.csv`](data/sounds.csv).
+- **[EfficientAT](https://github.com/fschmid56/EfficientAT)** (Schmid et al., MIT): the pre-trained network, trained on AudioSet.
+- **PyTorch** for training, **[ONNX Runtime Web](https://onnxruntime.ai)** (MIT) to run it in the browser, **[Meyda](https://meyda.js.org)** (MIT) for the drip counter's spectrum.
+- **Vercel** for hosting. **Remotion** and the **Kokoro** voice (an AI voice) for the demo video.
+- **Claude Code** (AI coding assistant), which wrote the code, found the recordings, and made the video.
 
 ## Sources
 
-- EPA WaterSense, [Fix a Leak Week](https://www.epa.gov/watersense/fix-leak-week): household leak statistics.
-- USGS, [drip calculator](https://water.usgs.gov/edu/activity-drip.html): 1/4 mL per drip.
+- EPA WaterSense, [Fix a Leak Week](https://www.epa.gov/watersense/fix-leak-week)
+- USGS, [drips and gallons](https://water.usgs.gov/edu/activity-drip.html): about 1/4 mL a drip. At that size, one drip a second is about 2,080 gallons a year. The EPA's 3,000 means bigger drips, so Drip lets you measure your own.
+
+MIT license for the code. Recordings keep their own licenses.

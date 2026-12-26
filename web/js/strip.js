@@ -16,9 +16,9 @@ export class Strip {
     while (this.levels[0].t < t - SPAN_S - 1) this.levels.shift();
   }
 
-  drip(t) {
-    this.drips.push(t);
-    while (this.drips[0] < t - SPAN_S - 1) this.drips.shift();
+  // The drips of the last few seconds. The newest can move until the beat is clear.
+  setDrips(times) {
+    this.drips = times;
   }
 
   clear() {
