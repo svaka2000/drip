@@ -39,6 +39,8 @@ The network is the part that names the sound. It started as a small network call
 
 Counting the drips was the hard part. Drips bounce, so one drip can make a tick, a hit and a splash. The first version passed all its tests on made-up drips, and then it counted 121 drips in real recordings that only had 66. What fixed it is that a leaky faucet keeps time, kind of like a slow clock. Drip splits the sound into 24 bands of pitch and slides it over itself to find the shortest gap where it matches well. That gap is the beat. It counts one drip for each beat, so the splashes in between don't get counted. The code for that is in [`web/js/rhythm.js`](web/js/rhythm.js).
 
+![One real drip from a recording, slowed down. There's a tick, a hit and a splash, and then the next drip](https://drip-lilac-seven.vercel.app/one-drip.png)
+
 ## How well it works
 
 Everything here was tested on recordings from people Drip had never heard before. Those recordings were kept aside until the end.
