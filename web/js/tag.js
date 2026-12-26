@@ -427,7 +427,7 @@ export async function openTag({ onClose, ...heard }) {
   sheet.innerHTML = `
     <div class="tag-stage"></div>
     <form class="tag-panel" method="dialog">
-      <h2>The tap wrote its own complaint.</h2>
+      <h2>Here’s your repair tag.</h2>
       <p class="tag-lede">Print it and tie it to the tap, or send it to whoever fixes it. Scan the code on it with a phone to see this tag and check the tap again.</p>
       <label for="tag-place">Where is this tap?</label>
       <input id="tag-place" type="text" maxlength="60" placeholder="Kitchen sink" autocomplete="off" enterkeyhint="done" />

@@ -499,7 +499,7 @@ function renderResults(results) {
     ['Finds the drip in a dripping recording', pct(results.recall.drip)],
     ['Finds the running tap', pct(results.recall.running)],
     ['Finds the flush', pct(results.recall.flush)],
-    ['Stays calm when it isn’t water', pct(results.recall.quiet)],
+    ['Says no leak when there isn’t one', pct(results.recall.quiet)],
     results.counts && [`Drips counted in the first 10 seconds of ${results.counts.recordings} recordings`, `${results.counts.counted} of ${results.counts.true}`],
   ].filter(Boolean);
   $('results').replaceChildren(
