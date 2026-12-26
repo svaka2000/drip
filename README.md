@@ -6,7 +6,9 @@
 
 **Try it: https://drip-lilac-seven.vercel.app** (no leak needed: the first button plays a real one)
 
-Built for [GenHacks 2026](https://genhacks-open.devpost.com/), Healthcare & Environmental track.
+[Watch the video (2:44)](https://youtu.be/bG2fLxX-vQo). Built for [GenHacks 2026](https://genhacks-open.devpost.com/), Healthcare & Environmental track.
+
+![A year of one leak in 15 seconds: the drips speed up, the water rises, and the network changes its answer from drip to running water](docs/a-year.gif)
 
 ## Four things to try
 
@@ -70,9 +72,9 @@ Drip isn't the first thing to listen for leaks. Prices are from December 2026.
 | [Sound Recognition](https://www.macrumors.com/how-to/enable-sound-recognition-apple-watch-listen/) on iPhone, [Sound Notifications](https://support.google.com/accessibility/android/answer/10092548) on Android | Tells you when water is running. No dripping sound on the list, and no count | Free |
 | [Flume](https://flumewater.com/) | Straps onto the water meter and watches the whole house | About $269 |
 | [Droplet](https://hydrificwater.com/) | Clamps onto the main pipe | About $214 to $249 |
-| [DripTech](https://devpost.com/software/driptech), LA Hacks 2023 | An Arduino with a microphone that checks for evenly spaced drips | A hackathon project |
+| [DripTech](https://devpost.com/software/driptech), LA Hacks 2023 | An Arduino with a microphone that checks for evenly spaced drips and estimates the water wasted | A hackathon project |
 
-What Drip adds: it counts the drips, works with the phone you have, and turns a leak you can't picture into one you can hear, print and check again.
+What Drip adds: it runs on the phone you have, it's tested on hundreds of recordings you can check yourself, and it turns a leak you can't picture into one you can hear, print and check again.
 
 ## Run it
 
